@@ -844,8 +844,13 @@ async function init() {
           const isMatch = pane.id === targetId;
           pane.classList.toggle("active", isMatch);
           if (isMatch) {
-            pane.querySelectorAll("[id^='chart-']").forEach((chartEl) => {
-              if (window.Plotly && chartEl.data) Plotly.Plots.resize(chartEl);
+            requestAnimationFrame(() => {
+              pane.querySelectorAll("[id^='chart-']").forEach((chartEl) => {
+                if (window.Plotly && chartEl.data) {
+                  Plotly.relayout(chartEl, { autosize: true });
+                  Plotly.Plots.resize(chartEl);
+                }
+              });
             });
           }
         });

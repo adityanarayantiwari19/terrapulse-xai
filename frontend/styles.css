@@ -656,11 +656,13 @@ input[type="range"] {
 
 .charts-2col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
 .chart-panel {
+  min-width: 0;
+  overflow: hidden;
   background: var(--bg-card);
   color: var(--ink-900);
   border: 1px solid var(--border-soft);
