@@ -40,8 +40,9 @@ def test_artifacts_and_conformal_coverage() -> None:
     summary = json.loads((ART_DIR / "experiment_summary.json").read_text(encoding="utf-8"))
     assert summary["conformal"]["picp_90_pct"] >= 88.0, "Conformal 90% coverage drifted too low"
     temporal_df = pd.read_csv(ART_DIR / "temporal_benchmark.csv")
-    assert "AgroFormer-Stack (Proposed)" in temporal_df["Model"].values
-    assert "Random Forest (Old Paper)" in temporal_df["Model"].values
+    assert "TerraFormer-Stack (Proposed)" in temporal_df["Model"].values
+    assert "Random Forest (Shinyclimensa 2026 GitHub)" in temporal_df["Model"].values
+    assert "Old Paper" not in " ".join(temporal_df["Model"].astype(str).tolist())
     assert (ART_DIR / "catboost_model.cbm").exists()
     assert (ART_DIR / "ft_transformer.pt").exists()
     assert (ART_DIR / "tab_gated_net.pt").exists()

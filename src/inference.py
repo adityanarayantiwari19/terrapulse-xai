@@ -40,6 +40,7 @@ class AgriInferenceEngine:
         self.crop_means: Dict[str, float] = self.summary["crop_means_train"]
         self.crop_stds: Dict[str, float] = self.summary["crop_stds_train"]
         self.meta_weights: Dict[str, float] = self.summary["meta_weights"]
+        self.dist_net_lookup: Dict[str, dict] = self.summary.get("district_network_lookup", {})
 
         self.cb_model = CatBoostRegressor()
         self.cb_model.load_model(str(ART_DIR / "catboost_model.cbm"))
@@ -53,10 +54,10 @@ class AgriInferenceEngine:
         self.ft_net = FTTransformerNet(
             n_num=ft_ckpt["n_num"],
             cat_cardinalities=ft_ckpt["cat_cardinalities"],
-            d_token=ft_ckpt.get("d_token", 24),
-            n_layers=ft_ckpt.get("n_layers", 2),
+            d_token=ft_ckpt.get("d_token", 32),
+            n_layers=ft_ckpt.get("n_layers", 3),
             n_heads=ft_ckpt.get("n_heads", 4),
-            dropout=0.15,
+            dropout=ft_ckpt.get("dropout", 0.12),
         )
         self.ft_net.load_state_dict(ft_ckpt["state_dict"])
         self.ft_net.eval()
@@ -65,10 +66,10 @@ class AgriInferenceEngine:
         self.tg_net = TabGatedNet(
             n_num=tg_ckpt["n_num"],
             cat_cardinalities=tg_ckpt["cat_cardinalities"],
-            cat_embed_dim=8,
-            hidden_dim=128,
-            n_steps=3,
-            dropout=0.15,
+            cat_embed_dim=tg_ckpt.get("cat_embed_dim", 8),
+            hidden_dim=tg_ckpt.get("hidden_dim", 160),
+            n_steps=tg_ckpt.get("n_steps", 4),
+            dropout=tg_ckpt.get("dropout", 0.12),
         )
         self.tg_net.load_state_dict(tg_ckpt["state_dict"])
         self.tg_net.eval()
@@ -110,6 +111,9 @@ class AgriInferenceEngine:
         past_temp_base: float,
         area_lag1: float,
         dist_total_area_lag1: float,
+        dist_simpson_past: float | None = None,
+        dist_net_degree: float | None = None,
+        dist_net_eigen: float | None = None,
     ) -> pd.DataFrame:
         crop_group = CROP_GROUP_MAP.get(crop, "Cereal")
         season_months = {"Kharif": 5, "Rabi": 5, "Autumn": 4, "Winter": 4, "Summer": 4, "Whole Year": 12}.get(season, 5)
@@ -119,6 +123,11 @@ class AgriInferenceEngine:
         gdd = max(0.0, ((temp_max + temp_min) / 2.0) - 10.0) * season_months * 30.0
         rain_anom = ((rainfall_mm - past_rain_base) / max(past_rain_base, 10.0)) * 100.0
         temp_anom = temp_mean - past_temp_base
+        net_def = self.dist_net_lookup.get("__DEFAULT__", {})
+        net_rec = self.dist_net_lookup.get(f"{state}|{district}", net_def)
+        simpson_val = dist_simpson_past if dist_simpson_past is not None else float(net_def.get("Dist_Simpson_Diversity_Past", 0.55))
+        deg_val = dist_net_degree if dist_net_degree is not None else float(net_rec.get("Dist_Net_Degree_Train", 0.0))
+        eig_val = dist_net_eigen if dist_net_eigen is not None else float(net_rec.get("Dist_Net_Eigenvector_Train", 0.0))
 
         row = {
             "State_Name": state,
@@ -159,6 +168,9 @@ class AgriInferenceEngine:
             "Past_Temp_Baseline": past_temp_base,
             "Rainfall_Anomaly_Pct": rain_anom,
             "Temp_Anomaly_C": temp_anom,
+            "Dist_Simpson_Diversity_Past": simpson_val,
+            "Dist_Net_Degree_Train": deg_val,
+            "Dist_Net_Eigenvector_Train": eig_val,
         }
         return pd.DataFrame([row])
 
@@ -231,7 +243,7 @@ class AgriInferenceEngine:
         )
 
         return {
-            "mode": "Full AgroFormer-Stack + Mondrian Conformal",
+            "mode": "Full TerraFormer-Stack + Mondrian Conformal",
             "pred_yield": pred,
             "pred_production_t": pred * area,
             "lo90": max(0.0, pred - q90),
@@ -239,7 +251,7 @@ class AgriInferenceEngine:
             "lo80": max(0.0, pred - q80),
             "hi80": pred + q80,
             "model_breakdown": {
-                "AgroFormer-Stack (Proposed)": pred,
+                "TerraFormer-Stack (Proposed)": pred,
                 "CatBoost (Optuna)": max(0.0, anchor + z_cb * scale),
                 "LightGBM (Optuna)": max(0.0, anchor + z_lgb * scale),
                 "XGBoost 3.x (Optuna)": max(0.0, anchor + z_xgb * scale),

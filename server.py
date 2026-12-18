@@ -1,5 +1,5 @@
 """
-AgriPulse-XAI 360 — FastAPI Production Backend & Cultiva-Inspired Web Server
+TerraPulse-XAI — FastAPI Production Backend & Cultiva-Inspired Web Server
 -----------------------------------------------------------------------------
 Serves the editorial Cultiva-inspired web frontend and real-time REST APIs
 backed by trained CatBoost, LightGBM, XGBoost 3.x, PyTorch FT-Transformer,
@@ -28,9 +28,9 @@ ROOT_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
 app = FastAPI(
-    title="AgriPulse-XAI 360 API",
-    description="Leakage-Free Geo-Climatic Crop Yield Intelligence & Prescriptive Decision Engine",
-    version="2.0.0",
+    title="TerraPulse-XAI API",
+    description="Leakage-Free Geo-Climatic & Network-Aware Crop Yield Intelligence Engine",
+    version="3.0.0",
 )
 
 app.add_middleware(
@@ -121,13 +121,14 @@ def _get_latest_context(state: str, district: str, crop: str, season: str) -> tu
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "model": "AgroFormer-Stack v2.0", "rows": int(len(STATE.df_panel))}
+    return {"status": "ok", "model": "TerraFormer-Stack v3.0", "rows": int(len(STATE.df_panel))}
 
 
 @app.get("/api/bootstrap")
 def bootstrap() -> Dict[str, Any]:
+    summary_public = {k: v for k, v in (STATE.summary or {}).items() if k != "district_network_lookup"}
     return {
-        "summary": STATE.summary,
+        "summary": summary_public,
         "states": sorted(STATE.state_districts.keys()),
         "state_districts": STATE.state_districts,
         "crops": sorted(STATE.df_panel["Crop"].unique().tolist()),

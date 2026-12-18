@@ -27,6 +27,7 @@ torch.set_num_threads(4)
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
+from src.models.shinyclimensa_baseline import add_causal_diversity_and_network  # noqa: E402
 from src.models.tabular_dl import (  # noqa: E402
     DLTrainConfig,
     FTTransformerNet,
@@ -75,12 +76,16 @@ DL_NUM_COLS = [
     "Past_Temp_Baseline",
     "Rainfall_Anomaly_Pct",
     "Temp_Anomaly_C",
+    "Dist_Simpson_Diversity_Past",
+    "Dist_Net_Degree_Train",
+    "Dist_Net_Eigenvector_Train",
 ]
 
 
 def add_engineered_anchor(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out["Lag1_Minus_Roll3"] = out["Yield_Lag1"] - out["Yield_Roll3_Mean"]
+    out, _, _ = add_causal_diversity_and_network(out, out["Crop_Year"] <= 2010)
     return out
 
 
@@ -121,11 +126,11 @@ def main() -> None:
         d_token=24,
         n_layers=2,
         n_heads=4,
-        dropout=0.15,
+        dropout=0.12,
     )
     ft_net, ft_hist = train_tabular_dl(
         ft_net, xn_tr, xc_tr, z_tr, xn_val, xc_val, z_val,
-        cfg=DLTrainConfig(epochs=10, batch_size=2048, lr=3.5e-3, patience=3, seed=42),
+        cfg=DLTrainConfig(epochs=12, batch_size=4096, lr=3.5e-3, patience=3, seed=42),
     )
     ft_val = np.clip(anc_val + predict_tabular_dl(ft_net, xn_val, xc_val) * sc_val, 0.0, None)
     ft_cal = np.clip(anc_cal + predict_tabular_dl(ft_net, xn_cal, xc_cal) * sc_cal, 0.0, None)
@@ -143,13 +148,13 @@ def main() -> None:
         n_num=len(DL_NUM_COLS),
         cat_cardinalities=dl_prep.cat_cardinalities,
         cat_embed_dim=8,
-        hidden_dim=128,
+        hidden_dim=144,
         n_steps=3,
-        dropout=0.15,
+        dropout=0.12,
     )
     tg_net, tg_hist = train_tabular_dl(
         tg_net, xn_tr, xc_tr, z_tr, xn_val, xc_val, z_val,
-        cfg=DLTrainConfig(epochs=12, batch_size=1024, lr=2.5e-3, patience=4, seed=42),
+        cfg=DLTrainConfig(epochs=12, batch_size=2048, lr=3.0e-3, patience=3, seed=42),
     )
     tg_val = np.clip(anc_val + predict_tabular_dl(tg_net, xn_val, xc_val) * sc_val, 0.0, None)
     tg_cal = np.clip(anc_cal + predict_tabular_dl(tg_net, xn_cal, xc_cal) * sc_cal, 0.0, None)
@@ -165,6 +170,7 @@ def main() -> None:
             "d_token": 24,
             "n_layers": 2,
             "n_heads": 4,
+            "dropout": 0.12,
             "history": ft_hist,
             "num_cols": DL_NUM_COLS,
             "cat_cols": DL_CAT_COLS,
@@ -176,6 +182,10 @@ def main() -> None:
             "state_dict": tg_net.state_dict(),
             "n_num": len(DL_NUM_COLS),
             "cat_cardinalities": dl_prep.cat_cardinalities,
+            "cat_embed_dim": 8,
+            "hidden_dim": 144,
+            "n_steps": 3,
+            "dropout": 0.12,
             "history": tg_hist,
             "num_cols": DL_NUM_COLS,
             "cat_cols": DL_CAT_COLS,

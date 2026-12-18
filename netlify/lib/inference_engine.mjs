@@ -656,6 +656,22 @@ export class JsAgriInferenceEngine {
     const share = Math.max(0.0, Math.min(1.0, p.area_lag1 / denomArea));
     const areaChg = Math.max(-2.0, Math.min(5.0, (p.area - p.area_lag1) / (p.area_lag1 + 1.0)));
 
+    const netLookup = this.summary.district_network_lookup || {};
+    const netDef = netLookup["__DEFAULT__"] || {};
+    const netRec = netLookup[`${p.state}|${p.district}`] || netDef;
+    const simpsonVal =
+      p.dist_simpson_past !== undefined && p.dist_simpson_past !== null
+        ? p.dist_simpson_past
+        : Number(netDef.Dist_Simpson_Diversity_Past ?? 0.55);
+    const degVal =
+      p.dist_net_degree !== undefined && p.dist_net_degree !== null
+        ? p.dist_net_degree
+        : Number(netRec.Dist_Net_Degree_Train ?? 0.0);
+    const eigVal =
+      p.dist_net_eigen !== undefined && p.dist_net_eigen !== null
+        ? p.dist_net_eigen
+        : Number(netRec.Dist_Net_Eigenvector_Train ?? 0.0);
+
     return {
       State_Name: p.state,
       District_Name: p.district,
@@ -695,6 +711,9 @@ export class JsAgriInferenceEngine {
       Past_Temp_Baseline: p.past_temp_base,
       Rainfall_Anomaly_Pct: rainAnom,
       Temp_Anomaly_C: tempAnom,
+      Dist_Simpson_Diversity_Past: simpsonVal,
+      Dist_Net_Degree_Train: degVal,
+      Dist_Net_Eigenvector_Train: eigVal,
     };
   }
 
@@ -796,7 +815,7 @@ export class JsAgriInferenceEngine {
       .sort((a, b) => b.abs_shap - a.abs_shap);
 
     return {
-      mode: "Full AgroFormer-Stack + Mondrian Conformal",
+      mode: "Full TerraFormer-Stack + Mondrian Conformal",
       pred_yield: pred,
       pred_production_t: pred * area,
       lo90: Math.max(0.0, pred - q90),
@@ -804,7 +823,7 @@ export class JsAgriInferenceEngine {
       lo80: Math.max(0.0, pred - q80),
       hi80: pred + q80,
       model_breakdown: {
-        "AgroFormer-Stack (Proposed)": pred,
+        "TerraFormer-Stack (Proposed)": pred,
         "CatBoost (Optuna)": Math.max(0.0, anchor + zCb * scale),
         "LightGBM (Optuna)": Math.max(0.0, anchor + zLgb * scale),
         "XGBoost 3.x (Optuna)": Math.max(0.0, anchor + zXgb * scale),

@@ -1,0 +1,188 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{TerraPulse-XAI: Auditing and Extending Network-Enhanced Crop Yield Prediction via Crop-Normalized Huber Residual Transformers, NASA POWER Soil-Climate Physics, and Mondrian Conformal Uncertainty}
+
+\author{\IEEEauthorblockN{Agrim Sharma, Aditya Narayan Tiwari}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering (AI/ML)} \\
+\textit{Galgotias University}, Greater Noida, Uttar Pradesh, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Operational district-level agricultural forecasting in India requires strict temporal causality, resilience to heterogeneous crop yield scales, and calibrated uncertainty quantification. Recent network-enhanced crop modeling in Shinyclimensa and Parthiban (\textit{Frontiers in Agronomy}, 2026) and its public repository (\texttt{shinyclimensac29}) demonstrated district similarity graphs on historical ICRISAT yields, yet closer source audit exposes four critical barriers: (i) contemporaneous target-identity leakage (\texttt{grp.diff(1)} and unexcluded same-year \texttt{Production}), inflating Random Forest $R^2$ artificially from $0.9360$ to $0.9947$; (ii) future-window cosine similarity construction; (iii) total absence of weather or soil-moisture covariates; and (iv) uncalibrated default Ridge, Random Forest, and Sklearn Gradient Boosting estimators. We present \textbf{TerraPulse-XAI} and its flagship hybrid estimator \textbf{TerraFormer-Stack}, evaluated on a strictly curated $86{,}865$-row multi-source panel spanning $640$ Indian districts, $33$ States/UTs, $10$ major crops ($1998$--$2015$), and $271$ phenology-aligned NASA POWER MERRA-2/CERES satellite grid cells. By learning \textit{Crop-Normalized Huber Residual Anchoring} over train-only NetworkX centrality, lagged Simpson diversity, Optuna-tuned LightGBM/XGBoost 3.x/CatBoost, PyTorch FT-Transformer, and Mondrian Split Conformal intervals on an unseen $2013$--$2015$ holdout ($N=10{,}141$), TerraFormer-Stack achieves $R^2 = 0.9626$, $\text{RMSE} = 3.3338\text{ t/ha}$, and $\text{MAE} = 0.8010\text{ t/ha}$---cutting RMSE by $23.54\%$ vs. Shinyclimensa 2026 GitHub RF, $25.31\%$ vs. Shinyclimensa 2026 GitHub GBR, $36.99\%$ vs. Yenkikar et al.\ (2025), and beating prior-year persistence on all $10$ crops ($+7.58\%$ overall; $+12.69\%$ on staple food crops). Mondrian calibration secures $91.05\%$ 90\% empirical coverage, and crop-switching simulations yield a $+24.26\%$ productivity gain over observed allocations ($+4.01\%$ over Shinyclimensa RF decisions).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Crop Yield Prediction, Data Leakage Audit, NetworkX Cosine Similarity, FT-Transformer, LightGBM, XGBoost, Mondrian Conformal Prediction, TreeSHAP, NASA POWER.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Accurate multi-crop yield forecasting underpins fertilizer allocation, crop insurance pricing, and food-security buffer management across India's diverse agro-climatic zones. Recently, Shinyclimensa and Parthiban \cite{shinyclimensa2026} introduced a network-enhanced framework in \textit{Frontiers in Agronomy} (2026) accompanied by a public GitHub codebase (\texttt{shinyclimensac29}) on $311$ ICRISAT districts, pairing Simpson crop diversity and cosine-similarity centralities with Ridge regression ($\alpha=10$), Random Forest ($300$ trees), and default Gradient Boosting. However, auditing \texttt{ICRISAT\_District\_Level.ipynb} reveals critical non-causal pathologies and modality omissions that prevent reliable field deployment.
+
+Specifically, four major gaps remain unresolved in prior literature \cite{shinyclimensa2026,yenkikar2025,nikhil2024}:
+\begin{enumerate}
+    \item \textbf{Target-Identity \& Similarity Leakage:} Line~5693 of the reference notebook computes \texttt{yoy\_change = grp.diff(1)} ($Y_t - Y_{t-1}$) alongside \texttt{lag1} ($Y_{t-1}$) and fails to drop contemporaneous \texttt{Production}, yielding $R^2=0.9947$ via trivial target reconstruction rather than meteorological skill. Furthermore, similarity graphs spanning $2008$--$2017$ leak future test dynamics into earlier folds.
+    \item \textbf{Missing Agro-Climatic Physics:} Prior network frameworks omit seasonal precipitation anomalies, thermal stress above $35\,^\circ\text{C}$, solar radiation, and root-zone soil wetness.
+    \item \textbf{Scale Dominance & \texttt{log1p} Bias:} Pooling sugarcane ($54.4\text{ t/ha}$ train mean, $\sigma=28.18\text{ t/ha}$) with pulses ($\sigma \approx 0.24\text{ t/ha}$) causes unanchored MSE loss to neglect food crops, while $\log(1+Y)$ back-transformation introduces Jensen bias.
+    \item \textbf{Zero Uncertainty Quantification:} Point forecasts fail to measure crop-specific heteroscedastic risk or enable deployment to unseen states without yield history.
+\end{enumerate}
+
+To overcome every gap, \textbf{TerraPulse-XAI} contributes:
+\begin{itemize}
+    \item A curated, zero-missing-value $86{,}865$-row Indian panel fusing Government APY census data ($640$ districts, $33$ States/UTs) with $271$ NASA POWER satellite cells.
+    \item Empirical target-leakage proof on the Shinyclimensa 2026 GitHub pipeline and causal repair via strictly train-only ($\le 2010$) NetworkX centrality ($621$ nodes, $6{,}251$ edges) and $k \ge 1$ lagged Simpson diversity.
+    \item \textbf{TerraFormer-Stack}, blending PyTorch FT-Transformer ($0.3808$), Optuna XGBoost 3.x ($0.3205$), and Optuna LightGBM ($0.2987$) in crop-normalized Huber residual space ($Z_\Delta$).
+    \item Finite-sample Mondrian Split Conformal 90\% intervals ($91.05\%$ PICP), zero-lag 5-fold state-held-out generalization, TreeSHAP interpretability, and a serverless interactive web platform.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_architecture.png}
+\caption{End-to-end leakage-free TerraPulse-XAI architecture integrating India APY records, NASA POWER MERRA-2 physics, train-only NetworkX similarity topology, TerraFormer-Stack residual learning, Mondrian Conformal Prediction, and live XAI decision dashboard.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Related Work and Codebase Audit}
+Shinyclimensa and Parthiban \cite{shinyclimensa2026} constructed a cosine-similarity network across ICRISAT districts ($\text{sim} \ge 0.80$, top-$k=15$ neighbors) extracting six centrality descriptors (degree, strength, closeness, betweenness, eigenvector, clustering) and Simpson crop diversity. Yet their public ablation reported network centralities contributing only $0.0$--$0.9\%$ importance ($p > 0.05$) while linear/tree models trained directly on raw lags. Re-executing their exact preparation routine confirms that \texttt{grp.diff(1)} + contemporaneous \texttt{Production} triggers a $71.11\%$ artificial RMSE illusion ($\text{RMSE}=1.2597\text{ t/ha}, R^2=0.9947$ vs.\ causal $\text{RMSE}=4.3604\text{ t/ha}, R^2=0.9360$).
+
+Yenkikar et al.\ \cite{yenkikar2025} combined LSTM, RF, and XGBoost on $246\text{k}$ APY records via random $80/20$ row splits across unfiltered unit-mismatched crops (including Coconut nuts/ha), whereas Nikhil et al.\ \cite{nikhil2024} benchmarked Extra Trees regionally without pan-India future holdout testing. TerraPulse-XAI unifies fair benchmarking against all three published baselines under identical chronological splits.
+
+\section{Multi-Source Data & Anti-Leakage Architecture}
+\subsection{Data Fusion and Curation}
+Raw APY records ($246{,}091$ rows, $1997$--$2015$) were filtered to valid positive area ($\ge 1.0\text{ ha}$) and biologically plausible yields for the top-$10$ national crops spanning Cereals (Rice, Wheat, Maize), Pulses (Moong, Urad, Arhar/Tur), Oilseeds (Groundnut, Rapeseed \& Mustard, Sesamum), and Cash Crops (Sugarcane), excluding Coconut unit-scale mismatch. District centroids mapped every observation to $271$ NASA POWER MERRA-2/CERES $1.0^\circ \times 1.0^\circ$ grid cells aggregating phenology-aligned rainfall, temperature extremes, humidity, solar irradiance, and surface soil wetness (\texttt{GWETTOP}). Requiring $k \ge 1$ valid prior-season lags yields $N=86{,}865$ complete rows across $640$ districts and $33$ States/UTs.
+
+\subsection{Strict Temporal Splitting and Causal Network Graph}
+To reflect true seasonal deployment, observations are strictly partitioned chronologically: Train ($1998$--$2010$, $n=65{,}860$), Validation/Meta-Blend ($2011$, $n=5{,}486$), Mondrian Conformal Calibration ($2012$, $n=5{,}378$), and Unseen Test ($2013$--$2015$, $n=10{,}141$). Past-only yield lags ($k \in \{1,2,3\}$), rolling $3$-year means/stds, momentum, expanding climate anomalies, and lagged Simpson diversity:
+\begin{equation}
+D^{\text{past}}_{d,t} = 1 - \sum_{c} \left(\frac{\text{Area}_{d,c,t-1}}{\sum_{j}\text{Area}_{d,j,t-1}}\right)^2
+\end{equation}
+use strictly years $< t$. Train-only cosine similarity graphs built solely on $\le 2010$ yield vectors ($\text{cos} \ge 0.80, k=15$) yield $621$ nodes and $6{,}251$ edges (density $0.0325$), guaranteeing zero test leakage.
+
+\section{Proposed TerraFormer-Stack Framework}
+\subsection{Crop-Normalized Huber Residual Anchoring}
+Rather than predicting raw yields (dominated by Sugarcane) or biased $\log(1+Y)$, we define an adaptive persistence-trend anchor and normalized residual target:
+\begin{align}
+\hat{Y}_{\text{anc}} &= 0.50\,Y_{t-1} + 0.50\,\bar{Y}_{t-3:t-1}, \\
+Z_\Delta &= \frac{Y_t - \hat{Y}_{\text{anc}}}{\sigma_{\text{crop,train}}},
+\end{align}
+minimizing Huber loss ($\delta \approx 0.8$--$1.1$) so every crop family exerts balanced gradient weight. Inference inverts strictly via $\hat{Y} = \max(0, \hat{Y}_{\text{anc}} + \hat{Z}_\Delta \sigma_{\text{crop,train}})$.
+
+\subsection{Heterogeneous Ensemble & Mondrian Conformal}
+Five diverse architectures are trained on $36$ continuous + $4$ categorical (state-level, avoiding $640$-district memorization) features:
+\begin{itemize}
+    \item \textbf{Optuna GBDTs:} LightGBM ($14$ trials), XGBoost 3.x PseudoHuber ($12$ trials), and CatBoost ($8$ trials).
+    \item \textbf{PyTorch Tabular DL:} FT-Transformer ($d_{\text{token}}=24$, $2$ layers, $4$ heads) and TabGatedNet ($3$-step sparse GLU, $144$ hidden dims).
+\end{itemize}
+Non-negative $5$-fold CV Ridge stacking on 2011 validation learns optimal weights $w_{\text{FT}} = 0.3808$, $w_{\text{XGB}} = 0.3205$, and $w_{\text{LGB}} = 0.2987$. Crop-conditional Mondrian quantiles $q_{1-\alpha}(c)$ calibrated on 2012 residuals ($n=5{,}378$) issue finite-sample $\hat{Y} \pm q_{0.90}(c)$ prediction intervals.
+
+\begin{table*}[t]
+\centering
+\caption{Temporal Holdout Benchmark Across $14$ Models on Unseen $2013$--$2015$ Harvests ($N = 10{,}141$)}
+\label{tab:temporal}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Model Architecture} & \textbf{Category} & \textbf{$R^2$} & \textbf{RMSE (t/ha)} & \textbf{MAE (t/ha)} & \textbf{RMSLE} & \textbf{Food RMSE} & \textbf{Skill vs. $Y_{t-1}$} \\
+\midrule
+\textbf{TerraFormer-Stack (Proposed)} & \textbf{Proposed Hybrid} & \textbf{0.9626} & \textbf{3.3338} & \textbf{0.8010} & \textbf{0.1817} & \textbf{0.5252} & \textbf{+7.58\%} \\
+FT-Transformer (PyTorch) & Trending DL (2025--26) & 0.9624 & 3.3450 & 0.8105 & 0.1851 & 0.5310 & +7.27\% \\
+LightGBM (Optuna-Tuned) & Trending GBDT (2025--26) & 0.9623 & 3.3464 & \textbf{0.8009} & 0.1832 & 0.5291 & +7.23\% \\
+XGBoost 3.x (Optuna-Tuned) & Trending GBDT (2025--26) & 0.9622 & 3.3497 & 0.8089 & \textbf{0.1787} & 0.5175 & +7.14\% \\
+CatBoost (Optuna-Tuned) & Trending GBDT (2025--26) & 0.9617 & 3.3734 & 0.8269 & 0.1825 & 0.5207 & +6.48\% \\
+Ridge Linear Reg. (Shinyclimensa 2026) & Base Paper + GitHub (2026) & 0.9594 & 3.4756 & 0.8960 & 0.2050 & 0.5278 & +3.65\% \\
+TabGatedNet (PyTorch) & Trending DL (2025--26) & 0.9580 & 3.5313 & 0.9038 & 0.1869 & 0.5236 & +2.11\% \\
+Persistence Baseline ($Y_{t-1}$) & Non-ML Baseline & 0.9562 & 3.6073 & 0.8424 & 0.2020 & 0.6015 & 0.00\% \\
+Trailing 3-Yr Mean Baseline & Non-ML Baseline & 0.9546 & 3.6715 & 0.8677 & 0.1851 & \textbf{0.5157} & -1.78\% \\
+Extra Trees (Nikhil et al.\ 2024) & Published Literature & 0.9368 & 4.3333 & 0.9970 & 0.1885 & 0.5178 & -20.13\% \\
+Random Forest (Shinyclimensa 2026 GitHub) & Base Paper + GitHub (2026) & 0.9360 & 4.3604 & 1.0152 & 0.1960 & 0.5531 & -20.88\% \\
+Gradient Boosting (Shinyclimensa 2026 GitHub) & Base Paper + GitHub (2026) & 0.9330 & 4.4637 & 0.9747 & 0.1970 & 0.5359 & -23.74\% \\
+Decision Tree Regressor (Legacy) & Classical Tree Baseline & 0.9268 & 4.6628 & 1.1078 & 0.2034 & 0.5690 & -29.26\% \\
+LSTM+RF+XGB Hybrid (Yenkikar et al.\ 2025) & Published Literature & 0.9058 & 5.2910 & 1.0867 & 0.2034 & 0.5655 & -46.67\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Experimental Results and Discussion}
+\subsection{Temporal Holdout Accuracy vs.\ Published Literature}
+Table~\ref{tab:temporal} and Fig.~\ref{fig:bench} summarize unseen $2013$--$2015$ performance. Without weather covariates or residual anchoring, Shinyclimensa and Parthiban's 2026 GitHub RF ($4.3604\text{ t/ha}$) and GBR ($4.4637\text{ t/ha}$) suffer negative skill ($-20.88\%$ and $-23.74\%$) relative to persistence. Conversely, TerraFormer-Stack attains $R^2=0.9626$, $\text{RMSE}=3.3338\text{ t/ha}$, and $\text{MAE}=0.8010\text{ t/ha}$, lowering RMSE by $23.54\%$ (MAE by $21.10\%$) vs.\ Shinyclimensa RF, $25.31\%$ vs.\ Shinyclimensa GBR, $4.08\%$ vs.\ Shinyclimensa Ridge, $36.99\%$ vs.\ Yenkikar et al.\ (2025), and $+7.58\%$ over Persistence ($+12.69\%$ on staple food crops).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig2_model_benchmark.png}
+\caption{Test RMSE and MAE across $14$ models on $2013$--$2015$ ($N=10{,}141$). Proposed Huber residual transformers and Optuna GBDTs decisively outperform Shinyclimensa 2026 GitHub, Yenkikar 2025, and Nikhil 2024 baselines.}
+\label{fig:bench}
+\end{figure*}
+
+\subsection{Crop-Wise Error Reduction & Conformal Calibration}
+Every single crop among all $10$ portfolio crops records positive RMSE improvement over Shinyclimensa 2026 GitHub RF (Fig.~\ref{fig:crop}), led by Sugarcane ($+23.86\%$), Rapeseed \& Mustard ($+13.79\%$), Sesamum ($+12.20\%$), Moong ($+11.69\%$), Urad ($+11.48\%$), Wheat ($+7.71\%$), and Groundnut ($+6.77\%$). Overall Mondrian calibration achieves $91.05\%$ 90\% empirical coverage ($\text{MPIW}_{90} = 5.016\text{ t/ha}$) and $81.66\%$ 80\% coverage.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig3_per_crop_gain_and_conformal.png}
+\caption{Crop-wise RMSE gain of TerraFormer-Stack over Shinyclimensa 2026 GitHub RF (all $10/10$ crops positive) and Mondrian Conformal 90\% coverage calibration.}
+\label{fig:crop}
+\end{figure*}
+
+\subsection{Spatial Transferability & GitHub Leakage Audit}
+In $5$-fold State-Held-Out CV (zero historical yield lags, Table~\ref{tab:spatial} and Fig.~\ref{fig:spatial}), Weather-Only XGBoost 3.x ($R^2=0.8193$, $\text{RMSE}=7.1360$) and TerraFormer-GBDT Spatial Blend ($R^2=0.8185$, $\text{RMSLE}=0.3210$) consistently surpass Shinyclimensa RF ($R^2=0.7627$, $\text{RMSE}=8.1768$). Simultaneously, Fig.~\ref{fig:spatial}(b) documents the $71.11\%$ RMSE illusion generated by \texttt{grp.diff(1)} target leakage in Shinyclimensa's reference code.
+
+\begin{table}[t]
+\centering
+\caption{5-Fold State-Held-Out Spatial CV (Zero Historical Yield Lags)}
+\label{tab:spatial}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model (Weather &amp; Soil Only)} & \textbf{$R^2$} & \textbf{RMSE} & \textbf{MAE} & \textbf{RMSLE} \\
+\midrule
+XGBoost 3.x (Weather-Only) & \textbf{0.8193} & \textbf{7.1360} & \textbf{1.9273} & 0.3227 \\
+TerraFormer-GBDT Spatial Blend & 0.8185 & 7.1518 & 1.9314 & \textbf{0.3210} \\
+LightGBM (Weather-Only) & 0.8184 & 7.1536 & 1.9376 & 0.3213 \\
+Gradient Boosting (Shinyclimensa) & 0.7965 & 7.5726 & 2.1032 & 0.3739 \\
+Ridge Linear Reg.\ (Shinyclimensa) & 0.7651 & 8.1355 & 2.1627 & 0.3370 \\
+Random Forest (Shinyclimensa) & 0.7627 & 8.1768 & 2.2049 & 0.3584 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig4_spatial_and_leakage.png}
+\caption{Zero-lag spatial generalization across unseen Indian states ($5$-fold GroupKFold) and empirical audit quantifying \texttt{grp.diff(1)} target leakage inflation in the reference GitHub notebook.}
+\label{fig:spatial}
+\end{figure*}
+
+\subsection{Explainability & Decision Productivity Lift}
+Exact TreeSHAP attributions (Fig.~\ref{fig:xai}) verify physically grounded signals led by \texttt{Yield\_Momentum} ($23.51\%$), \texttt{Yield\_Trend\_Slope} ($18.87\%$), \texttt{Yield\_Lag1} ($17.93\%$), and \texttt{Temp\_Anomaly\_C} ($14.75\%$). Across $2{,}207$ held-out multi-crop district-seasons, selecting the crop maximizing normalized yield advantage boosts realized harvest from $1.541\text{ t/ha}$ (observed mean) to $1.916\text{ t/ha}$---a $+24.26\%$ productivity increase over current allocations and $+4.01\%$ over Shinyclimensa RF-guided allocation ($1.842\text{ t/ha}$). Deployed online at \url{https://terrapulse-xai.netlify.app}, Node.js serverless inference matches Python backend outputs to $0.00000\text{ t/ha}$ across all scenarios.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig5_xai_and_productivity.png}
+\caption{Global TreeSHAP feature shares and realized harvest comparison across $2{,}207$ test district-seasons ($+24.26\%$ over observed; $+4.01\%$ over Shinyclimensa 2026 RF).}
+\label{fig:xai}
+\end{figure*}
+
+\section{Conclusion}
+TerraPulse-XAI resolves critical data-leakage, climatic-omission, and scale-distortion flaws present in recent network-enhanced yield prediction literature. By uniting strictly train-only cosine-similarity networks, NASA POWER satellite moisture/thermal physics, Crop-Normalized Huber Residual learning across Transformers and Optuna GBDTs, and Mondrian Conformal calibration, TerraFormer-Stack delivers state-of-the-art $R^2=0.9626$ generalization, universal improvement across all $10$ Indian crops, and $+24.26\%$ agronomic decision lift.
+
+\begin{thebibliography}{9}
+\bibitem{shinyclimensa2026} C. Shinyclimensa and A. Parthiban, ``Network-enhanced machine learning framework for multi crop yield prediction: a comprehensive analysis of Indian agricultural data,'' \textit{Frontiers in Agronomy}, vol. 8, Art. no. 1767878, 2026, doi: 10.3389/fagro.2026.1767878. Code: \url{https://github.com/shinyclimensac29/Network-Enhanced-Machine-Learning-Framework-for-Multi-Crop-Yield-Prediction-on-ICRISAT-Dataset}.
+\bibitem{yenkikar2025} A. Yenkikar, ``Crop yield prediction using hybrid machine learning on Indian APY dataset,'' \textit{MethodsX}, vol. 14, Art. no. 103442, 2025, doi: 10.1016/j.mex.2025.103442.
+\bibitem{nikhil2024} M. Nikhil et al., ``Regional multi-crop yield estimation using ensemble decision trees,'' \textit{MDPI Computers}, vol. 13, no. 6, p. 137, 2024.
+\bibitem{gorishniy2021} Y. Gorishniy, I. Rubachev, V. Khrulkov, and A. Babenko, ``Revisiting deep learning models for tabular data,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2021, pp. 18932--18943.
+\bibitem{romano2019} Y. Romano, E. Patterson, and E. Cand\`es, ``Conformalized quantile regression,'' in \textit{Proc. NeurIPS}, 2019.
+\bibitem{lundberg2020} S. M. Lundberg et al., ``From local explanations to global understanding with explainable AI for trees,'' \textit{Nature Machine Intelligence}, vol. 2, pp. 56--67, 2020.
+\end{thebibliography}
+
+\end{document}

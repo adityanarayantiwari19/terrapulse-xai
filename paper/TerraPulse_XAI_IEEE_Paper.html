@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TerraPulse-XAI — IEEE Conference Paper</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.60in 0.56in 0.62in 0.56in;
+      @bottom-center {
+        content: counter(page);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 9pt;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 9.05pt;
+      line-height: 1.22;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .ieee-header {
+      text-align: center;
+      margin-bottom: 12pt;
+    }
+
+    .ieee-title {
+      font-size: 17.5pt;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 8pt 0;
+      letter-spacing: -0.01em;
+    }
+
+    .ieee-authors {
+      font-size: 11pt;
+      margin: 0 0 3pt 0;
+    }
+
+    .ieee-affil {
+      font-size: 9.2pt;
+      font-style: italic;
+      margin: 0;
+    }
+
+    .two-col {
+      column-count: 2;
+      column-gap: 0.22in;
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+
+    p { margin: 0 0 5.5pt 0; text-indent: 1em; }
+    p.no-indent { text-indent: 0; }
+
+    .abstract-p, .keywords-p {
+      text-indent: 0;
+      font-size: 8.9pt;
+      line-height: 1.22;
+      margin-bottom: 6pt;
+    }
+
+    .abstract-lead { font-weight: 700; font-style: italic; }
+
+    h2.sec-head {
+      font-size: 9.8pt;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 9pt 0 4.5pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3.sub-head {
+      font-size: 9.3pt;
+      font-weight: 400;
+      font-style: italic;
+      margin: 6pt 0 3pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    ul, ol { margin: 3pt 0 5.5pt 0; padding-left: 14pt; }
+    li { margin-bottom: 2.5pt; }
+
+    .eq-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4.5pt 0;
+      font-size: 9pt;
+      break-inside: avoid;
+    }
+
+    .eq-math {
+      flex: 1;
+      text-align: center;
+      font-style: italic;
+      font-size: 8.8pt;
+      line-height: 1.35;
+    }
+
+    .eq-num { width: 24pt; text-align: right; }
+
+    .span-all {
+      column-span: all;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 6pt 0 7pt 0;
+    }
+
+    .single-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 5pt 0;
+    }
+
+    .table-caption {
+      text-align: center;
+      font-size: 8.0pt;
+      line-height: 1.18;
+      margin-bottom: 3.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .table-caption strong { display: block; font-weight: 700; margin-bottom: 1pt; }
+
+    table.ieee-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.5pt;
+      line-height: 1.15;
+      border-top: 1.3pt solid #000000;
+      border-bottom: 1.3pt solid #000000;
+      text-align: left;
+    }
+
+    table.ieee-table thead th {
+      font-weight: 700;
+      padding: 2.8pt 3pt;
+      border-bottom: 0.75pt solid #000000;
+      vertical-align: bottom;
+    }
+
+    table.ieee-table tbody td {
+      padding: 2pt 3pt;
+      vertical-align: top;
+    }
+
+    table.ieee-table tbody tr.mid-rule td { border-top: 0.6pt solid #555555; }
+    table.ieee-table .num { text-align: center; }
+
+    figure.ieee-fig {
+      margin: 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    figure.ieee-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 3pt auto;
+    }
+
+    figcaption.fig-cap {
+      font-size: 8pt;
+      line-height: 1.18;
+      text-align: justify;
+      color: #000000;
+    }
+
+    ol.ref-list {
+      font-size: 7.7pt;
+      line-height: 1.18;
+      padding-left: 0;
+      list-style: none;
+      margin: 2pt 0 0 0;
+    }
+
+    ol.ref-list li {
+      padding-left: 16pt;
+      text-indent: -16pt;
+      margin-bottom: 2.8pt;
+    }
+
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8.1pt;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="ieee-header">
+    <h1 class="ieee-title">
+      TerraPulse-XAI: Auditing and Extending Network-Enhanced Crop Yield Prediction via Crop-Normalized Huber Residual Transformers, NASA POWER Physics, and Mondrian Conformal Uncertainty
+    </h1>
+    <p class="ieee-authors">
+      Agrim Sharma<sup>1</sup> &nbsp;&middot;&nbsp; Aditya Narayan Tiwari<sup>1</sup>
+    </p>
+    <p class="ieee-affil">
+      <sup>1</sup>Department of Computer Science and Engineering (AI/ML), Galgotias University, Greater Noida, Uttar Pradesh, India
+    </p>
+  </header>
+
+  <main class="two-col">
+
+    <p class="abstract-p">
+      <span class="abstract-lead">Abstract&mdash;</span>Reliable district-level crop yield forecasting requires strict temporal causality, immunity to multi-crop variance distortion, and calibrated uncertainty quantification. Recent network-enhanced crop modeling by Shinyclimensa and Parthiban (<em>Frontiers in Agronomy</em>, 2026) and its public repository (<code>shinyclimensac29</code>) introduced cosine-similarity district graphs on historical ICRISAT yields, yet codebase auditing exposes four critical flaws: (1) target-identity leakage via <code>grp.diff(1)</code> and unexcluded same-year <code>Production</code> inflating Random Forest <i>R</i><sup>2</sup> artificially from 0.9360 to 0.9947 (a 71.11% RMSE illusion); (2) future-window similarity edges; (3) total omission of seasonal weather and soil moisture; and (4) classical default estimators lacking uncertainty bounds. We propose <strong>TerraPulse-XAI</strong> and its hybrid <strong>TerraFormer-Stack</strong> predictor evaluated on a strictly curated 86,865-row multi-source panel across 640 Indian districts, 33 States/UTs, 10 major crops (1998&ndash;2015), and 271 NASA POWER MERRA-2/CERES satellite grid cells. Uniting train-only NetworkX centrality (621 nodes, 6,251 edges), lagged Simpson diversity, and <em>Crop-Normalized Huber Residual Anchoring</em> across PyTorch FT-Transformer (0.3808), Optuna XGBoost 3.x (0.3205), and Optuna LightGBM (0.2987) on unseen 2013&ndash;2015 harvests (<i>N</i> = 10,141), TerraFormer-Stack attains <i>R</i><sup>2</sup> = 0.9626, RMSE = 3.3338 t/ha, and MAE = 0.8010 t/ha&mdash;cutting RMSE by 23.54% vs. Shinyclimensa 2026 GitHub RF, 25.31% vs. GitHub GBR, 36.99% vs. Yenkikar et al. (2025), and improving all 10 crops (+7.58% overall vs. persistence; +12.69% on food crops). Mondrian Split Conformal guarantees 91.05% 90% empirical coverage, and crop-switching simulations lift realized yield by +24.26% over observed allocations (+4.01% over Shinyclimensa RF decisions).
+    </p>
+
+    <p class="keywords-p">
+      <span class="abstract-lead">Index Terms&mdash;</span>Crop Yield Forecasting, Data Leakage Audit, NetworkX Cosine Similarity, FT-Transformer, LightGBM, XGBoost 3.x, Mondrian Conformal Prediction, TreeSHAP, NASA POWER.
+    </p>
+
+    <h2 class="sec-head">I. Introduction</h2>
+    <p class="no-indent">
+      Accurate district-level yield prediction across heterogeneous agro-climatic zones informs strategic buffer stocks, fertilizer logistics, and crop insurance pricing across India. Recently, Shinyclimensa and Parthiban [1] published a network-enhanced machine learning framework in <em>Frontiers in Agronomy</em> (Vol. 8, 2026) accompanied by its official GitHub repository (<code>shinyclimensac29</code>) across 311 ICRISAT districts, pairing Simpson crop diversity and six NetworkX similarity metrics with Ridge regression (&alpha; = 10), Random Forest (300 trees), and default Gradient Boosting.
+    </p>
+    <p>
+      However, directly auditing their source implementation (<code>ICRISAT_District_Level.ipynb</code>) and benchmarking existing literature [1]&ndash;[3] exposes four structural barriers preventing operational deployment:
+    </p>
+    <ol>
+      <li><strong>Target-Identity &amp; Graph Leakage:</strong> Line 5693 computes <code>yoy_change = grp.diff(1)</code> (<i>Y<sub>t</sub> &minus; Y<sub>t&minus;1</sub></i>) alongside <code>lag1</code> (<i>Y<sub>t&minus;1</sub></i>) without dropping contemporaneous <code>Production</code>, enabling exact target recovery (<i>R</i><sup>2</sup> = 0.9947) while cosine-similarity matrices over 2008&ndash;2017 leak future trends into past folds.</li>
+      <li><strong>Omitted Agro-Climatic Physics:</strong> Purely lag-based network frameworks exclude rainfall anomalies, heat stress above 35 &deg;C, solar radiation, and surface soil wetness (<code>GWETTOP</code>).</li>
+      <li><strong>Sugarcane Scale Dominance:</strong> Pooling sugarcane (&mu; = 54.41 t/ha, &sigma; = 28.18) with pulses/oilseeds (&sigma; &approx; 0.24) causes raw MSE optimization to ignore staple food crops, while log(1 + <i>Y</i>) incurs Jensen back-transformation bias.</li>
+      <li><strong>Unquantified Uncertainty &amp; Zero Spatial Transfer:</strong> Classical estimators emit uncalibrated point forecasts that cannot generalize to districts lacking yield history.</li>
+    </ol>
+    <p>
+      To resolve these barriers rigorously, <strong>TerraPulse-XAI</strong> delivers an 86,865-row leakage-free panel (640 districts, 271 NASA POWER grid cells), an empirical target-leakage audit of Shinyclimensa and Parthiban [1], causal train-only network features, our heterogeneous <strong>TerraFormer-Stack</strong> predictor, Mondrian Conformal 90% intervals (91.05% PICP), and an operational web deployment verified to 0.00000 t/ha cross-stack parity.
+    </p>
+
+    <div class="span-all">
+      <figure class="ieee-fig">
+        <img src="figures/fig1_architecture.png" style="max-height:2.15in;" alt="TerraPulse-XAI Architecture" />
+        <figcaption class="fig-cap"><strong>Fig. 1.</strong> End-to-end leakage-free TerraPulse-XAI pipeline uniting Ministry of Agriculture APY records, NASA POWER MERRA-2 physics, train-only NetworkX similarity graphs, TerraFormer-Stack residual learning, Mondrian Conformal Prediction, and live TreeSHAP inference.</figcaption>
+      </figure>
+    </div>
+
+    <h2 class="sec-head">II. Code Audit &amp; Related Literature</h2>
+    <p class="no-indent">
+      Shinyclimensa and Parthiban [1] constructed district cosine-similarity graphs (sim &ge; 0.80, top-<i>k</i> = 15) across six centrality indices, yet reported graph descriptors contributing just 0.0&ndash;0.9% feature share (<i>p</i> &gt; 0.05) while training classical scikit-learn models directly on raw yields. Re-executing their exact panel construction confirms that <code>grp.diff(1)</code> plus same-year <code>Production</code> generates a +0.0586 <i>R</i><sup>2</sup> inflation (<i>R</i><sup>2</sup> = 0.9947, RMSE = 1.2597 vs. causal <i>R</i><sup>2</sup> = 0.9360, RMSE = 4.3604 t/ha). Elsewhere, Yenkikar et al. [2] relied on non-causal random 80/20 splits over unfiltered crop units, while Nikhil et al. [3] evaluated Extra Trees regionally without pan-India temporal holdouts or uncertainty guarantees.
+    </p>
+
+    <h2 class="sec-head">III. Multi-Source Data &amp; Causal Network</h2>
+    <h3 class="sub-head">A. Pan-India Panel Fusion</h3>
+    <p class="no-indent">
+      From 246,091 raw APY records (1997&ndash;2015), we filter valid sown areas (&ge; 1.0 ha) and biologically curated upper bounds across 10 key crops spanning Cereals, Pulses, Oilseeds, and Sugarcane, excluding Coconut unit-scale inconsistency. Spatial nearest-neighbor matching binds each of 640 district centroids across 33 States/UTs to 271 NASA POWER MERRA-2/CERES grid cells aggregating seasonal precipitation, maximum/minimum temperature, relative humidity, solar radiation, and soil wetness. Enforcing <i>k</i> &ge; 1 valid historical yields produces <i>N</i> = 86,865 complete records with zero missing values.
+    </p>
+
+    <h3 class="sub-head">B. Strict Temporal Splits &amp; Train-Only Cosine Graph</h3>
+    <p class="no-indent">
+      All models follow strict chronological separation: Train (1998&ndash;2010, <i>n</i> = 65,860), Blend/Validation (2011, <i>n</i> = 5,486), Conformal Calibration (2012, <i>n</i> = 5,378), and Unseen Future Test (2013&ndash;2015, <i>n</i> = 10,141). Past-only momentum (<i>Y<sub>t&minus;1</sub> &minus; Y<sub>t&minus;2</sub></i>), expanding climate baselines (&lt; <i>t</i>), heat stress excess (max(0, <i>T</i><sub>max</sub> &minus; 35)), and lagged Simpson diversity replace all same-year leakage:
+    </p>
+    <div class="eq-row">
+      <div class="eq-math">D<sup>past</sup><sub>d,t</sub> = 1 &minus; &Sigma;<sub>c</sub> ( Area<sub>d,c,t&minus;1</sub> / &Sigma;<sub>j</sub> Area<sub>d,j,t&minus;1</sub> )<sup>2</sup></div>
+      <div class="eq-num">(1)</div>
+    </div>
+    <p class="no-indent">
+      District yield profile cosine similarity graphs (cos &ge; 0.80, <i>k</i> = 15) are built exclusively on training years (&le; 2010), yielding 621 nodes and 6,251 edges (density 0.0325) to extract leak-free degree and eigenvector centralities.
+    </p>
+
+    <h2 class="sec-head">IV. TerraFormer-Stack &amp; Conformal Method</h2>
+    <h3 class="sub-head">A. Crop-Normalized Huber Residual Anchoring</h3>
+    <p class="no-indent">
+      To balance gradient updates proportionally between 54 t/ha Sugarcane and 0.44 t/ha Moong without logarithmic Jensen bias, targets are projected onto a standardized deviation space around a persistence-trend anchor:
+    </p>
+    <div class="eq-row">
+      <div class="eq-math">Y&#770;<sub>anc</sub> = 0.50 Y<sub>t&minus;1</sub> + 0.50 Y&#772;<sub>t&minus;3:t&minus;1</sub> , &nbsp; Z<sub>&Delta;</sub> = (Y<sub>t</sub> &minus; Y&#770;<sub>anc</sub>) / &sigma;<sub>crop,tr</sub></div>
+      <div class="eq-num">(2)</div>
+    </div>
+    <p class="no-indent">
+      Each base model minimizes robust Huber / PseudoHuber loss on <i>Z</i><sub>&Delta;</sub> over 36 numeric and 4 state/crop categorical inputs, inverting via <i>Y&#770;</i> = max(0, <i>Y&#770;</i><sub>anc</sub> + <i>Z&#770;</i><sub>&Delta;</sub> &sigma;<sub>crop,tr</sub>).
+    </p>
+
+    <h3 class="sub-head">B. Heterogeneous Ensemble &amp; Mondrian Calibration</h3>
+    <p class="no-indent">
+      Five modern learners are trained: Optuna-tuned LightGBM (14 trials), XGBoost 3.x (12 trials), CatBoost (8 trials), PyTorch FT-Transformer (<i>d</i><sub>token</sub> = 24, 2 layers, 4 heads), and TabGatedNet (3-step sparse GLU). Non-negative 5-fold CV Ridge stacking on 2011 assigns convex weights of 0.3808 (FT-Transformer), 0.3205 (XGBoost 3.x), and 0.2987 (LightGBM). Crop-conditional Mondrian quantiles calibrated on 2012 residuals produce guaranteed <i>Y&#770;</i> &plusmn; <i>q</i><sub>0.90</sub>(<i>c</i>) intervals without Gaussian normality assumptions.
+    </p>
+
+    <div class="span-all">
+      <div class="table-caption">
+        <strong>TABLE I</strong>
+        Unseen Future Test Benchmark (2013&ndash;2015, <i>N</i> = 10,141) Comparing All 14 Models
+      </div>
+      <table class="ieee-table">
+        <thead>
+          <tr>
+            <th>Model Architecture</th>
+            <th>Category</th>
+            <th class="num">R&sup2;</th>
+            <th class="num">RMSE (t/ha)</th>
+            <th class="num">MAE (t/ha)</th>
+            <th class="num">RMSLE</th>
+            <th class="num">Food RMSE</th>
+            <th class="num">Skill vs. Y<sub>t-1</sub></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TerraFormer-Stack (Proposed)</strong></td>
+            <td><strong>Proposed Hybrid</strong></td>
+            <td class="num"><strong>0.9626</strong></td>
+            <td class="num"><strong>3.3338</strong></td>
+            <td class="num"><strong>0.8010</strong></td>
+            <td class="num"><strong>0.1817</strong></td>
+            <td class="num"><strong>0.5252</strong></td>
+            <td class="num"><strong>+7.58%</strong></td>
+          </tr>
+          <tr>
+            <td>FT-Transformer (PyTorch)</td>
+            <td>Trending DL (2025--26)</td>
+            <td class="num">0.9624</td>
+            <td class="num">3.3450</td>
+            <td class="num">0.8105</td>
+            <td class="num">0.1851</td>
+            <td class="num">0.5310</td>
+            <td class="num">+7.27%</td>
+          </tr>
+          <tr>
+            <td>LightGBM (Optuna-Tuned)</td>
+            <td>Trending GBDT (2025--26)</td>
+            <td class="num">0.9623</td>
+            <td class="num">3.3464</td>
+            <td class="num">0.8009</td>
+            <td class="num">0.1832</td>
+            <td class="num">0.5291</td>
+            <td class="num">+7.23%</td>
+          </tr>
+          <tr>
+            <td>XGBoost 3.x (Optuna-Tuned)</td>
+            <td>Trending GBDT (2025--26)</td>
+            <td class="num">0.9622</td>
+            <td class="num">3.3497</td>
+            <td class="num">0.8089</td>
+            <td class="num">0.1787</td>
+            <td class="num">0.5175</td>
+            <td class="num">+7.14%</td>
+          </tr>
+          <tr>
+            <td>CatBoost (Optuna-Tuned)</td>
+            <td>Trending GBDT (2025--26)</td>
+            <td class="num">0.9617</td>
+            <td class="num">3.3734</td>
+            <td class="num">0.8269</td>
+            <td class="num">0.1825</td>
+            <td class="num">0.5207</td>
+            <td class="num">+6.48%</td>
+          </tr>
+          <tr>
+            <td>Ridge Linear Reg. (Shinyclimensa 2026)</td>
+            <td>Base Paper + GitHub (2026)</td>
+            <td class="num">0.9594</td>
+            <td class="num">3.4756</td>
+            <td class="num">0.8960</td>
+            <td class="num">0.2050</td>
+            <td class="num">0.5278</td>
+            <td class="num">+3.65%</td>
+          </tr>
+          <tr>
+            <td>TabGatedNet (PyTorch)</td>
+            <td>Trending DL (2025--26)</td>
+            <td class="num">0.9580</td>
+            <td class="num">3.5313</td>
+            <td class="num">0.9038</td>
+            <td class="num">0.1869</td>
+            <td class="num">0.5236</td>
+            <td class="num">+2.11%</td>
+          </tr>
+          <tr class="mid-rule">
+            <td>Persistence Baseline (Y<sub>t-1</sub>)</td>
+            <td>Non-ML Baseline</td>
+            <td class="num">0.9562</td>
+            <td class="num">3.6073</td>
+            <td class="num">0.8424</td>
+            <td class="num">0.2020</td>
+            <td class="num">0.6015</td>
+            <td class="num">0.00%</td>
+          </tr>
+          <tr>
+            <td>Trailing 3-Yr Mean Baseline</td>
+            <td>Non-ML Baseline</td>
+            <td class="num">0.9546</td>
+            <td class="num">3.6715</td>
+            <td class="num">0.8677</td>
+            <td class="num">0.1851</td>
+            <td class="num">0.5157</td>
+            <td class="num">-1.78%</td>
+          </tr>
+          <tr>
+            <td>Extra Trees (Nikhil et al. 2024)</td>
+            <td>Published Literature</td>
+            <td class="num">0.9368</td>
+            <td class="num">4.3333</td>
+            <td class="num">0.9970</td>
+            <td class="num">0.1885</td>
+            <td class="num">0.5178</td>
+            <td class="num">-20.13%</td>
+          </tr>
+          <tr>
+            <td>Random Forest (Shinyclimensa 2026 GitHub)</td>
+            <td>Base Paper + GitHub (2026)</td>
+            <td class="num">0.9360</td>
+            <td class="num">4.3604</td>
+            <td class="num">1.0152</td>
+            <td class="num">0.1960</td>
+            <td class="num">0.5531</td>
+            <td class="num">-20.88%</td>
+          </tr>
+          <tr>
+            <td>Gradient Boosting (Shinyclimensa 2026 GitHub)</td>
+            <td>Base Paper + GitHub (2026)</td>
+            <td class="num">0.9330</td>
+            <td class="num">4.4637</td>
+            <td class="num">0.9747</td>
+            <td class="num">0.1970</td>
+            <td class="num">0.5359</td>
+            <td class="num">-23.74%</td>
+          </tr>
+          <tr>
+            <td>Decision Tree Regressor (Legacy)</td>
+            <td>Classical Tree Baseline</td>
+            <td class="num">0.9268</td>
+            <td class="num">4.6628</td>
+            <td class="num">1.1078</td>
+            <td class="num">0.2034</td>
+            <td class="num">0.5690</td>
+            <td class="num">-29.26%</td>
+          </tr>
+          <tr>
+            <td>LSTM+RF+XGB Hybrid (Yenkikar et al. 2025)</td>
+            <td>Published Literature</td>
+            <td class="num">0.9058</td>
+            <td class="num">5.2910</td>
+            <td class="num">1.0867</td>
+            <td class="num">0.2034</td>
+            <td class="num">0.5655</td>
+            <td class="num">-46.67%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-head">V. Experimental Results</h2>
+    <h3 class="sub-head">A. Unseen Temporal Holdout Accuracy</h3>
+    <p class="no-indent">
+      Table I and Fig. 2 demonstrate that TerraFormer-Stack achieves <i>R</i><sup>2</sup> = 0.9626, RMSE = 3.3338 t/ha, and MAE = 0.8010 t/ha, beating every individual learner and literature reference under strictly causal splits. Relative to Shinyclimensa and Parthiban's 2026 GitHub implementation [1], TerraFormer-Stack lowers RMSE by 23.54% (and MAE by 21.10%) vs. Random Forest (4.3604 t/ha), 25.31% vs. Gradient Boosting (4.4637 t/ha), and 4.08% vs. Ridge (3.4756 t/ha). Against Yenkikar et al. [2] and Nikhil et al. [3], RMSE drops by 36.99% and 23.07%, respectively. Food-crop RMSE drops from 0.6015 (persistence) to 0.5252 t/ha (+12.69% skill).
+    </p>
+
+    <div class="span-all">
+      <figure class="ieee-fig">
+        <img src="figures/fig2_model_benchmark.png" style="max-height:2.45in;" alt="Benchmark Comparison" />
+        <figcaption class="fig-cap"><strong>Fig. 2.</strong> Unseen future test RMSE and MAE across 14 models (2013&ndash;2015, <i>N</i> = 10,141), illustrating decisive separation between Huber-anchored Transformers/GBDTs and direct-yield baselines.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub-head">B. Crop-Wise Gains &amp; Conformal Coverage</h3>
+    <p class="no-indent">
+      Fig. 3 confirms consistent positive RMSE reductions across all 10 crops relative to Shinyclimensa 2026 GitHub RF: Sugarcane (+23.86%), Rapeseed &amp; Mustard (+13.79%), Sesamum (+12.20%), Moong (+11.69%), Urad (+11.48%), Wheat (+7.71%), Groundnut (+6.77%), Rice (+4.36%), Maize (+3.81%), and Arhar/Tur (+1.21%). Mondrian Conformal Prediction maintains 91.05% 90% empirical coverage and 81.66% 80% coverage globally.
+    </p>
+
+    <div class="span-all">
+      <figure class="ieee-fig">
+        <img src="figures/fig3_per_crop_gain_and_conformal.png" style="max-height:2.10in;" alt="Per Crop and Conformal" />
+        <figcaption class="fig-cap"><strong>Fig. 3.</strong> Per-crop RMSE reduction vs. Shinyclimensa 2026 GitHub RF (10/10 crops improved) and Mondrian 90% empirical interval coverage.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub-head">C. Zero-Lag Spatial CV &amp; Leakage Verification</h3>
+    <p class="no-indent">
+      Under 5-fold State-Held-Out CV (zero historical lags, Table II and Fig. 4), weather-only XGBoost 3.x (<i>R</i><sup>2</sup> = 0.8193, RMSE = 7.1360) and TerraFormer-GBDT Spatial Blend (<i>R</i><sup>2</sup> = 0.8185, RMSLE = 0.3210) outperform Shinyclimensa RF (<i>R</i><sup>2</sup> = 0.7627) by over +0.055 <i>R</i><sup>2</sup>. Fig. 4(b) further documents how <code>grp.diff(1)</code> target leakage in the reference GitHub notebook produces a false 1.260 t/ha RMSE vs. 4.360 t/ha under causal features.
+    </p>
+
+    <div class="single-block">
+      <div class="table-caption">
+        <strong>TABLE II</strong>
+        5-Fold State-Held-Out Spatial Generalization (Zero Yield Lags)
+      </div>
+      <table class="ieee-table">
+        <thead>
+          <tr>
+            <th>Weather &amp; Soil Model</th>
+            <th class="num">R&sup2;</th>
+            <th class="num">RMSE</th>
+            <th class="num">MAE</th>
+            <th class="num">RMSLE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>XGBoost 3.x (Weather-Only)</td>
+            <td class="num"><strong>0.8193</strong></td>
+            <td class="num"><strong>7.1360</strong></td>
+            <td class="num"><strong>1.9273</strong></td>
+            <td class="num">0.3227</td>
+          </tr>
+          <tr>
+            <td>TerraFormer-GBDT Spatial Blend</td>
+            <td class="num">0.8185</td>
+            <td class="num">7.1518</td>
+            <td class="num">1.9314</td>
+            <td class="num"><strong>0.3210</strong></td>
+          </tr>
+          <tr>
+            <td>LightGBM (Weather-Only)</td>
+            <td class="num">0.8184</td>
+            <td class="num">7.1536</td>
+            <td class="num">1.9376</td>
+            <td class="num">0.3213</td>
+          </tr>
+          <tr>
+            <td>GBR (Shinyclimensa 2026)</td>
+            <td class="num">0.7965</td>
+            <td class="num">7.5726</td>
+            <td class="num">2.1032</td>
+            <td class="num">0.3739</td>
+          </tr>
+          <tr>
+            <td>Ridge (Shinyclimensa 2026)</td>
+            <td class="num">0.7651</td>
+            <td class="num">8.1355</td>
+            <td class="num">2.1627</td>
+            <td class="num">0.3370</td>
+          </tr>
+          <tr>
+            <td>RF (Shinyclimensa 2026)</td>
+            <td class="num">0.7627</td>
+            <td class="num">8.1768</td>
+            <td class="num">2.2049</td>
+            <td class="num">0.3584</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="span-all">
+      <figure class="ieee-fig">
+        <img src="figures/fig4_spatial_and_leakage.png" style="max-height:2.05in;" alt="Spatial and Leakage Audit" />
+        <figcaption class="fig-cap"><strong>Fig. 4.</strong> (a) Unseen-state 5-fold GroupKFold spatial <i>R</i><sup>2</sup> without yield history; (b) Quantitative audit of target-identity leakage inflation (<code>grp.diff(1)</code> + <code>Production</code>) in Shinyclimensa's GitHub code vs. strict temporal deployment.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="sub-head">D. TreeSHAP Attribution &amp; Decision Productivity Lift</h3>
+    <p class="no-indent">
+      Exact LightGBM TreeSHAP rankings (Fig. 5) reveal interpretable physical drivers led by <code>Yield_Momentum</code> (23.5%), <code>Yield_Trend_Slope</code> (18.9%), <code>Yield_Lag1</code> (17.9%), <code>Temp_Anomaly_C</code> (14.8%), and <code>State_Crop_Expanding_Mean</code> (5.0%). Evaluating crop-switching across 2,207 held-out multi-crop district-seasons lifts realized harvest from 1.541 t/ha (observed mean) to 1.916 t/ha&mdash;achieving a +24.26% productivity increase and beating Shinyclimensa RF-guided allocations (1.842 t/ha) by +4.01%. Deployed publicly at <code>https://terrapulse-xai.netlify.app</code>, the serverless engine achieves 0.00000 t/ha exact parity with Python.
+    </p>
+
+    <div class="span-all">
+      <figure class="ieee-fig">
+        <img src="figures/fig5_xai_and_productivity.png" style="max-height:2.05in;" alt="TreeSHAP and Productivity" />
+        <figcaption class="fig-cap"><strong>Fig. 5.</strong> Global TreeSHAP feature attribution shares and multi-crop switching productivity gain across 2,207 unseen district-seasons.</figcaption>
+      </figure>
+    </div>
+
+    <h2 class="sec-head">VI. Conclusion</h2>
+    <p class="no-indent">
+      <strong>TerraPulse-XAI</strong> delivers a rigorous, leakage-audited advancement over recent network-enhanced crop yield modeling. Fusing train-only cosine similarity networks, NASA POWER satellite moisture and heat-stress variables, Crop-Normalized Huber Residual learning across Transformers and Optuna GBDTs, and Mondrian Conformal calibration produces state-of-the-art accuracy (<i>R</i><sup>2</sup> = 0.9626), universal gains across all 10 crops, calibrated 90% bounds (91.05% PICP), and +24.26% crop-allocation yield lift.
+    </p>
+
+    <h2 class="sec-head">References</h2>
+    <ol class="ref-list">
+      <li>[1] C. Shinyclimensa and A. Parthiban, &ldquo;Network-enhanced machine learning framework for multi crop yield prediction: a comprehensive analysis of Indian agricultural data,&rdquo; <em>Frontiers in Agronomy</em>, vol. 8, Art. no. 1767878, 2026, doi: 10.3389/fagro.2026.1767878. Code: <code>github.com/shinyclimensac29/Network-Enhanced-Machine-Learning-Framework-for-Multi-Crop-Yield-Prediction-on-ICRISAT-Dataset</code>.</li>
+      <li>[2] A. Yenkikar, &ldquo;Crop yield prediction using hybrid machine learning on Indian APY dataset,&rdquo; <em>MethodsX</em>, vol. 14, Art. no. 103442, 2025, doi: 10.1016/j.mex.2025.103442.</li>
+      <li>[3] M. Nikhil et al., &ldquo;Regional multi-crop yield estimation using ensemble decision trees,&rdquo; <em>MDPI Computers</em>, vol. 13, no. 6, p. 137, 2024.</li>
+      <li>[4] Y. Gorishniy, I. Rubachev, V. Khrulkov, and A. Babenko, &ldquo;Revisiting deep learning models for tabular data,&rdquo; in <em>Proc. NeurIPS</em>, 2021, pp. 18932&ndash;18943.</li>
+      <li>[5] Y. Romano, E. Patterson, and E. Cand&egrave;s, &ldquo;Conformalized quantile regression,&rdquo; in <em>Proc. NeurIPS</em>, 2019.</li>
+      <li>[6] S. M. Lundberg et al., &ldquo;From local explanations to global understanding with explainable AI for trees,&rdquo; <em>Nature Machine Intelligence</em>, vol. 2, pp. 56&ndash;67, 2020.</li>
+    </ol>
+
+  </main>
+</body>
+</html>

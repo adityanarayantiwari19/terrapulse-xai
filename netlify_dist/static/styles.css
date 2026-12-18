@@ -1,14 +1,14 @@
 :root {
-  --bg-cream: #f7f6f0;
-  --bg-warm: #efede4;
+  --bg-cream: #f8f7f2;
+  --bg-warm: #f0eee5;
   --bg-card: #ffffff;
-  --forest-950: #0e2118;
-  --forest-900: #132a1e;
-  --forest-800: #1d3f2e;
-  --emerald-600: #2d6a4f;
-  --emerald-500: #3d8b65;
-  --gold-500: #c89228;
-  --gold-100: #f6ebd5;
+  --forest-950: #0c1f17;
+  --forest-900: #0f241c;
+  --forest-800: #183a2c;
+  --emerald-600: #1f6f54;
+  --emerald-500: #2f8b6b;
+  --gold-500: #d18f2b;
+  --gold-100: #f8edd8;
   --terracotta: #c8523b;
   --ink-900: #17211c;
   --ink-600: #4c5b53;

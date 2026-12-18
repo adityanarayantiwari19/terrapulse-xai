@@ -168,7 +168,7 @@ async function runPrediction() {
         textposition: "outside",
         cliponaxis: false,
         marker: {
-          color: mbEntries.map((x) => (x[0].includes("AgroFormer") ? "#2d6a4f" : "#6ea88b")),
+          color: mbEntries.map((x) => (x[0].includes("TerraFormer") ? "#1f6f54" : "#6ea88b")),
         },
       },
     ],
@@ -224,7 +224,7 @@ async function runPrediction() {
       [],
       {
         ...LIGHT_LAYOUT_BASE,
-        title: { text: "Local TreeSHAP Active in Full AgroFormer-Stack Mode", font: { size: 13 } },
+        title: { text: "Local TreeSHAP Active in Full TerraFormer-Stack Mode", font: { size: 13 } },
         annotations: [
           {
             text: "Uncheck Zero-Lag mode to inspect full autoregressive + climate SHAP drivers.",
@@ -265,7 +265,7 @@ async function runPrediction() {
       )
       .join("");
   } else {
-    ccBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#4c5b53;">Cross-crop ranking available in Full AgroFormer-Stack mode.</td></tr>`;
+    ccBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#4c5b53;">Cross-crop ranking available in Full TerraFormer-Stack mode.</td></tr>`;
   }
 }
 
@@ -379,13 +379,13 @@ function renderStaticAnalytics() {
   const imp = summary.improvements;
   const conf = summary.conformal;
   const prod = summary.productivity_simulation;
-  const agroRow = temporal_benchmark.find((r) => r.Model === "AgroFormer-Stack (Proposed)");
+  const terraRow = temporal_benchmark.find((r) => r.Model === "TerraFormer-Stack (Proposed)");
 
   // Update Hero Stats
   el("kpi-rows").textContent = summary.dataset_rows.toLocaleString();
-  el("kpi-r2").textContent = agroRow.R2.toFixed(4);
-  el("kpi-rmse-gain").textContent = `-${imp.rmse_reduction_vs_old_rf_pct}% RMSE vs. Old Paper RF`;
-  el("kpi-mae").textContent = `${agroRow.MAE_t_ha.toFixed(3)} t/ha`;
+  el("kpi-r2").textContent = terraRow.R2.toFixed(4);
+  el("kpi-rmse-gain").textContent = `-${imp.rmse_reduction_vs_shinyclimensa_rf_pct}% RMSE vs. Shinyclimensa 2026 RF`;
+  el("kpi-mae").textContent = `${terraRow.MAE_t_ha.toFixed(3)} t/ha`;
   el("kpi-yenkikar-gain").textContent = `-${imp.rmse_reduction_vs_yenkikar_hybrid_pct}% RMSE · -${imp.mae_reduction_vs_yenkikar_hybrid_pct}% MAE`;
   el("kpi-lift").textContent = `+${prod.crop_selection_gain_vs_observed_pct.toFixed(1)}%`;
   el("kpi-picp").textContent = `${conf.picp_90_pct}% Conformal Coverage`;
@@ -394,7 +394,7 @@ function renderStaticAnalytics() {
   const gallery = el("crop-gallery");
   gallery.innerHTML = CROP_FEATURED_CARDS.map((card) => {
     const pc = per_crop_benchmark.find((c) => c.Crop === card.crop);
-    const r2Val = pc ? pc.AgroFormer_R2.toFixed(3) : "—";
+    const r2Val = pc ? pc.TerraFormer_R2.toFixed(3) : "—";
     const covVal = pc ? `${pc.Conformal_PICP_90_pct.toFixed(1)}%` : "—";
     return `
       <div class="crop-card">
@@ -431,12 +431,13 @@ function renderStaticAnalytics() {
 
   // Benchmark Charts
   const colorCat = {
-    "Proposed Hybrid": "#132a1e",
-    "Trending DL (2025-26)": "#2d6a4f",
+    "Proposed Hybrid": "#0f241c",
+    "Trending DL (2025-26)": "#1f6f54",
     "Trending GBDT (2025-26)": "#4c956c",
     "Non-ML Baseline": "#8f9b93",
-    "Legacy / Old Paper": "#c8523b",
-    "Published Benchmark": "#c89228",
+    "Base Paper + GitHub (2026)": "#c8523b",
+    "Classical Tree Baseline": "#d97b66",
+    "Published Literature": "#c89228",
   };
   const tDesc = [...temporal_benchmark].sort((a, b) => b.RMSE_t_ha - a.RMSE_t_ha);
   Plotly.newPlot(
@@ -527,8 +528,8 @@ function renderStaticAnalytics() {
     PLOTLY_CFG
   );
 
-  // Per-Crop RMSE Gain
-  const pcAsc = [...per_crop_benchmark].sort((a, b) => a.RMSE_Gain_vs_Old_RF_pct - b.RMSE_Gain_vs_Old_RF_pct);
+  // Per-Crop RMSE Gain vs Shinyclimensa & Parthiban (2026 GitHub RF)
+  const pcAsc = [...per_crop_benchmark].sort((a, b) => a.RMSE_Gain_vs_Shiny_RF_pct - b.RMSE_Gain_vs_Shiny_RF_pct);
   Plotly.newPlot(
     "chart-per-crop",
     [
@@ -536,29 +537,30 @@ function renderStaticAnalytics() {
         type: "bar",
         orientation: "h",
         y: pcAsc.map((r) => r.Crop),
-        x: pcAsc.map((r) => r.RMSE_Gain_vs_Old_RF_pct),
-        text: pcAsc.map((r) => `${r.RMSE_Gain_vs_Old_RF_pct >= 0 ? "+" : ""}${r.RMSE_Gain_vs_Old_RF_pct.toFixed(1)}%`),
+        x: pcAsc.map((r) => r.RMSE_Gain_vs_Shiny_RF_pct),
+        text: pcAsc.map((r) => `${r.RMSE_Gain_vs_Shiny_RF_pct >= 0 ? "+" : ""}${r.RMSE_Gain_vs_Shiny_RF_pct.toFixed(1)}%`),
         textposition: "outside",
         cliponaxis: false,
-        marker: { color: pcAsc.map((r) => (r.RMSE_Gain_vs_Old_RF_pct >= 0 ? "#2d6a4f" : "#c8523b")) },
+        marker: { color: pcAsc.map((r) => (r.RMSE_Gain_vs_Shiny_RF_pct >= 0 ? "#1f6f54" : "#c8523b")) },
       },
     ],
     {
       ...LIGHT_LAYOUT_BASE,
-      title: { text: "Per-Crop RMSE Reduction vs. Old Paper RF (%)", font: { size: 14 } },
-      xaxis: { title: "RMSE Gain (%)", range: [-12, 24], automargin: true },
+      title: { text: "Per-Crop RMSE Reduction vs. Shinyclimensa 2026 GitHub RF (%)", font: { size: 13.5 } },
+      xaxis: { title: "RMSE Gain (%)", range: [-2, 28], automargin: true },
       yaxis: { automargin: true },
     },
     PLOTLY_CFG
   );
 
-  // Literature Comparison Table
+  // Literature & GitHub Comparison Table
+  const shAudit = summary.leakage_audit.shinyclimensa_github_audit || {};
   const litRows = [
     {
-      study: "Old Student Proposal (Rejected)",
-      scope: "Linear Reg., RF, Sklearn GBR on ICRISAT (Rice & Wheat only)",
-      flaw: "Unexecuted [Pending] tables; 2001 algorithms; only 2 crops; no uncertainty intervals.",
-      gain: `Upgraded to 10 crops & 86,865 rows; -${imp.rmse_reduction_vs_old_rf_pct}% RMSE vs RF & -${imp.rmse_reduction_vs_old_gbr_pct}% vs GBR.`,
+      study: "Shinyclimensa & Parthiban (Frontiers in Agronomy, 2026) + Official GitHub (shinyclimensac29)",
+      scope: "Ridge (alpha=10), RF (300), GBR + Cosine Similarity Network on ICRISAT (311 districts, 6 crops)",
+      flaw: "Line 5693 grp.diff(1) + same-year Production leaks target identity (artificial R²=0.9947 vs causal 0.9360); zero weather/soil data; future cosine similarity window.",
+      gain: `Leaky audit proved; strictly causal -${imp.rmse_reduction_vs_shinyclimensa_rf_pct}% RMSE vs GitHub RF, -${imp.rmse_reduction_vs_shinyclimensa_gbr_pct}% vs GBR, +${prod.crop_selection_gain_vs_shinyclimensa_rf_pct?.toFixed(2) ?? "4.01"}% yield lift.`,
     },
     {
       study: "Yenkikar et al. (MethodsX, 2025) [DOI: 10.1016/j.mex.2025.103442]",
@@ -568,15 +570,15 @@ function renderStaticAnalytics() {
     },
     {
       study: "Nikhil et al. (MDPI Computers, 2024) [DOI: 10.3390/computers13060137]",
-      scope: "Extra Trees (R²=0.9615), RF (0.9437), LGBM (0.9398) in South India",
-      flaw: "Regional subset without pan-India 33-state scale, Transformer DL, or conformal intervals.",
-      gain: "Pan-India 640-district coverage; Extra Trees trailed AgroFormer-Stack by 23.0% higher RMSE on strict future split.",
+      scope: "Extra Trees, RF, LGBM regional pipeline",
+      flaw: "No pan-India 33-state scale, no Tabular Transformer, and no calibrated conformal uncertainty intervals.",
+      gain: `Pan-India 640-district coverage; Extra Trees trailed TerraFormer-Stack by 23.1% higher RMSE on strict future split.`,
     },
     {
       study: "Arai & Sanwal (MDPI Remote Sensing, 2026) [DOI: 10.3390/rs18183107]",
-      scope: "LR (-10.67), GB (0.908), CatBoost (0.969), RF (0.982) + MODIS NDVI",
+      scope: "LR, GB, CatBoost, RF + MODIS NDVI",
       flaw: "State-level aggregation only; lacks district resolution and decision-driven productivity simulation.",
-      gain: "640-district granularity + NASA POWER soil wetness + Mondrian 90% CI + +24.4% crop-allocation yield lift.",
+      gain: `640-district granularity + NASA POWER soil wetness + Mondrian 90% CI + +${prod.crop_selection_gain_vs_observed_pct.toFixed(1)}% crop-allocation yield lift.`,
     },
   ];
   el("lit-table-body").innerHTML = litRows
@@ -643,8 +645,9 @@ function renderStaticAnalytics() {
   // Productivity Lift Bar
   const prodItems = [
     ["Observed Mean", prod.observed_mean_t_ha, "#8f9b93"],
-    ["Persistence-Guided", prod.persistence_guided_t_ha, "#c89228"],
-    ["AgroFormer-Stack Guided", prod.agroformer_guided_t_ha, "#2d6a4f"],
+    ["Shinyclimensa RF Guided", prod.shiny_rf_guided_t_ha ?? prod.persistence_guided_t_ha, "#c8523b"],
+    ["Persistence Guided", prod.persistence_guided_t_ha, "#c89228"],
+    ["TerraFormer-Stack Guided", prod.terraformer_guided_t_ha, "#1f6f54"],
   ];
   Plotly.newPlot(
     "chart-prod-lift",

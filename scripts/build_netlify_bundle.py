@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from src.data_pipeline import CROP_GROUP_MAP
 from src.inference import ART_DIR, DATA_PATH, GEOJSON_PATH
+from src.models.shinyclimensa_baseline import add_causal_diversity_and_network
 from src.models.train_benchmark import CLIMATE_GEO_NUM_COLS, TREND_CAT_COLS, TREND_FEATURES, TREND_NUM_COLS
 
 NETLIFY_DIST = ROOT_DIR / "netlify_dist"
@@ -109,6 +110,7 @@ def _export_xgboost(xgb_json_path: Path) -> Dict[str, Any]:
 def _export_catboost(cbm_path: Path, df_panel: pd.DataFrame) -> Dict[str, Any]:
     df_tmp = df_panel.copy()
     df_tmp["Lag1_Minus_Roll3"] = df_tmp["Yield_Lag1"] - df_tmp["Yield_Roll3_Mean"]
+    df_tmp, _, _ = add_causal_diversity_and_network(df_tmp, df_tmp["Crop_Year"] <= 2010)
     X_cb = df_tmp[TREND_FEATURES].copy()
     for c in TREND_CAT_COLS:
         X_cb[c] = X_cb[c].astype(str)
@@ -218,7 +220,7 @@ def _export_dl_models() -> Dict[str, Any]:
         },
         "tg": {
             "n_num": int(tg_ckpt["n_num"]),
-            "n_steps": 3,
+            "n_steps": int(tg_ckpt.get("n_steps", 3)),
             "weights": tg_sd,
         },
     }
@@ -237,8 +239,9 @@ def _export_bootstrap_and_contexts(df_panel: pd.DataFrame, summary: dict) -> tup
         st: sorted(grp["District_Name"].unique().tolist())
         for st, grp in df_panel.groupby("State_Name")
     }
+    summary_clean = {k: v for k, v in summary.items() if k != "district_network_lookup"}
     bootstrap = {
-        "summary": summary,
+        "summary": summary_clean,
         "states": sorted(state_districts.keys()),
         "state_districts": state_districts,
         "crops": sorted(df_panel["Crop"].unique().tolist()),
@@ -386,7 +389,7 @@ def _export_bootstrap_and_contexts(df_panel: pd.DataFrame, summary: dict) -> tup
 
 
 def build() -> None:
-    print("Building AgriPulse-XAI 360 Netlify deployment bundle...")
+    print("Building TerraPulse-XAI Netlify deployment bundle...")
     NETLIFY_DIST.mkdir(parents=True, exist_ok=True)
     (NETLIFY_DIST / "static").mkdir(parents=True, exist_ok=True)
     (NETLIFY_DIST / "assets" / "images").mkdir(parents=True, exist_ok=True)
@@ -427,6 +430,7 @@ def build() -> None:
             "crop_means_train": summary["crop_means_train"],
             "crop_stds_train": summary["crop_stds_train"],
             "meta_weights": summary["meta_weights"],
+            "district_network_lookup": summary.get("district_network_lookup", {}),
         },
         "crop_baselines": bootstrap["crop_baselines"],
         "lightgbm": _export_lightgbm(ART_DIR / "lightgbm_model.joblib", float(np.asarray(exp.expected_value).ravel()[0])),
