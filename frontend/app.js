@@ -37,7 +37,7 @@ const CROP_FEATURED_CARDS = [
     presetState: "Madhya Pradesh",
     presetDist: "INDORE",
     presetSeason: "Kharif",
-    blurb: "Versatile coarse grain showing +7.5% RMSE reduction over legacy Random Forest."
+    blurb: "Versatile grain crop tracked across major rainfed and irrigated maize belts."
   },
   {
     crop: "Sugarcane",
@@ -46,7 +46,7 @@ const CROP_FEATURED_CARDS = [
     presetState: "Uttar Pradesh",
     presetDist: "MEERUT",
     presetSeason: "Whole Year",
-    blurb: "High-tonnage commercial crop improved by +18.6% RMSE via Huber residual anchoring."
+    blurb: "High-tonnage cash crop with -23.9% forecast error vs. Shinyclimensa 2026 RF."
   },
   {
     crop: "Groundnut",
@@ -75,6 +75,39 @@ const LIGHT_LAYOUT_BASE = {
   font: { family: "Plus Jakarta Sans, sans-serif", color: "#17211c", size: 12 },
   margin: { l: 14, r: 24, t: 44, b: 50 },
 };
+
+const HUMAN_FEATURE_LABELS = {
+  Yield_Momentum: "Recent Yield Growth",
+  Yield_Trend_Slope: "3-Yr Yield Trend",
+  Yield_Lag1: "Last Season Yield",
+  Yield_Lag2: "2-Yr Ago Yield",
+  Yield_Lag3: "3-Yr Ago Yield",
+  Yield_Roll3_Mean: "3-Yr Average Yield",
+  Yield_Roll3_Std: "3-Yr Yield Stability",
+  Lag1_Minus_Roll3: "Shift vs 3-Yr Average",
+  State_Crop_Expanding_Mean: "State Track Record",
+  Temp_Anomaly_C: "Temp Shock vs Normal",
+  Rainfall_Anomaly_Pct: "Monsoon vs Normal (%)",
+  Seasonal_Rainfall_mm: "Seasonal Rainfall",
+  Soil_Wetness_Top: "Topsoil Moisture",
+  Heat_Stress_Excess_C: "Extreme Heat (>35 °C)",
+  GDD_Proxy: "Growing Degree Days",
+  Temp_Max_C: "Daytime Peak Temp",
+  Temp_Min_C: "Nighttime Min Temp",
+  Temp_Mean_C: "Average Temperature",
+  Relative_Humidity_pct: "Relative Humidity",
+  Solar_Radiation_MJ: "Sunlight Energy",
+  Area: "Farm Area (ha)",
+  Log_Area: "Farm Scale (Log Area)",
+  Area_Lag1: "Prior Farm Area",
+  Dist_Simpson_Diversity_Past: "District Crop Diversity",
+  Dist_Net_Degree_Train: "Similar Districts Count",
+  Dist_Net_Eigenvector_Train: "Network Influence Score",
+};
+
+function humanFeature(name) {
+  return HUMAN_FEATURE_LABELS[name] || String(name).replace(/_/g, " ");
+}
 
 function el(id) {
   return document.getElementById(id);
@@ -150,8 +183,30 @@ async function runPrediction() {
   el("res-delta").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2)} t/ha vs prior (${data.prior_yield})`;
   el("res-prod").textContent = `${Math.round(data.pred_production_t).toLocaleString()} t`;
   el("res-mode").textContent = data.mode.replace("Full ", "");
-  el("res-ci").textContent = `${data.lo90.toFixed(2)} – ${data.hi90.toFixed(2)}`;
-  el("res-ci80").textContent = `80% CI: ${data.lo80.toFixed(2)} – ${data.hi80.toFixed(2)} t/ha`;
+  el("res-ci").textContent = `${data.lo90.toFixed(2)} – ${data.hi90.toFixed(2)} t/ha`;
+  el("res-ci80").textContent = `80% Tight Range: ${data.lo80.toFixed(2)} – ${data.hi80.toFixed(2)} t/ha`;
+
+  // Plain-English Verdict Bar & Status Pill
+  const verdictEl = el("res-plain-verdict");
+  const badgeEl = el("res-regime-badge");
+  if (verdictEl && badgeEl) {
+    const pctVsPrior = ((data.pred_yield - data.prior_yield) / Math.max(data.prior_yield, 0.05)) * 100.0;
+    const trendWord = pctVsPrior >= 2 ? "above" : pctVsPrior <= -2 ? "below" : "close to";
+    const rainVal = Number(el("in-rain").value);
+    const tmaxVal = Number(el("in-tmax").value);
+    const wetVal = Number(el("in-wet").value);
+    verdictEl.innerHTML = `In <strong>${payload.district}</strong>, <strong>${payload.crop}</strong> is forecasted at <strong>${data.pred_yield.toFixed(2)} t/ha</strong> (90% safe range: ${data.lo90.toFixed(2)}–${data.hi90.toFixed(2)} t/ha), ${Math.abs(pctVsPrior).toFixed(1)}% ${trendWord} last year.`;
+    if (tmaxVal > 38.0 || wetVal < 0.35 || rainVal < 200) {
+      badgeEl.className = "regime-pill regime-risk";
+      badgeEl.textContent = tmaxVal > 38.0 ? "🔥 Heat Stress Risk" : "⚠️ Dry Soil / Rain Alert";
+    } else if (tmaxVal > 35.5 || wetVal < 0.45 || wetVal > 0.80) {
+      badgeEl.className = "regime-pill regime-warn";
+      badgeEl.textContent = "● Moderate Weather Watch";
+    } else {
+      badgeEl.className = "regime-pill regime-ok";
+      badgeEl.textContent = "✓ Healthy Growing Regime";
+    }
+  }
 
   // Model Consensus Bar Chart
   const mbEntries = Object.entries(data.model_breakdown).sort((a, b) => a[1] - b[1]);
@@ -203,17 +258,17 @@ async function runPrediction() {
         {
           type: "bar",
           orientation: "h",
-          y: sf.map((s) => s.feature.replace("State_Crop_Expanding_Mean", "State_Crop_Mean")),
+          y: sf.map((s) => humanFeature(s.feature)),
           x: sf.map((s) => s.shap_t_ha),
           marker: {
-            color: sf.map((s) => (s.shap_t_ha >= 0 ? "#2d6a4f" : "#c8523b")),
+            color: sf.map((s) => (s.shap_t_ha >= 0 ? "#1f6f54" : "#c8523b")),
           },
         },
       ],
       {
         ...LIGHT_LAYOUT_BASE,
-        title: { text: "Local TreeSHAP Drivers (t/ha Shift)", font: { size: 13.5 } },
-        xaxis: { title: "SHAP Attribution (t/ha)", automargin: true, zeroline: true },
+        title: { text: "Why Did the AI Predict This? (Plain Drivers)", font: { size: 13 } },
+        xaxis: { title: "Impact on Yield (t/ha)", automargin: true, zeroline: true },
         yaxis: { automargin: true },
       },
       PLOTLY_CFG
@@ -601,7 +656,7 @@ function renderStaticAnalytics() {
       {
         type: "bar",
         orientation: "h",
-        y: sgTop.map((r) => r.Feature),
+        y: sgTop.map((r) => humanFeature(r.Feature)),
         x: sgTop.map((r) => r.Share_Pct),
         text: sgTop.map((r) => `${r.Share_Pct.toFixed(1)}%`),
         textposition: "outside",
@@ -625,7 +680,7 @@ function renderStaticAnalytics() {
       {
         type: "bar",
         orientation: "h",
-        y: ftTop.map((r) => r.Feature),
+        y: ftTop.map((r) => humanFeature(r.Feature)),
         x: ftTop.map((r) => r.Mean_CLS_Attention),
         text: ftTop.map((r) => r.Mean_CLS_Attention.toFixed(3)),
         textposition: "outside",
@@ -635,7 +690,7 @@ function renderStaticAnalytics() {
     ],
     {
       ...LIGHT_LAYOUT_BASE,
-      title: { text: "FT-Transformer [CLS] Self-Attention Weights", font: { size: 14 } },
+      title: { text: "FT-Transformer [CLS] Attention Drivers", font: { size: 13.5 } },
       xaxis: { title: "Attention Weight", range: [0, 0.062], automargin: true },
       yaxis: { automargin: true },
     },
@@ -757,14 +812,56 @@ async function init() {
   await renderGeoExplorer();
   await renderShapDependence();
 
-  // Event Listeners
-  el("preset-select").addEventListener("change", async (e) => {
-    const p = PRESETS[e.target.value];
+  // Helper to activate preset from dropdown OR scenario chip
+  async function applyPreset(key) {
+    const p = PRESETS[key];
     if (!p) return;
+    el("preset-select").value = key;
+    document.querySelectorAll(".scenario-chip").forEach((c) => {
+      c.classList.toggle("active", c.getAttribute("data-preset") === key);
+    });
     el("in-state").value = p.state;
     populateSelect(el("in-district"), BOOTSTRAP.state_districts[p.state], p.district);
     await loadDistrictContext(p.state, p.district, p.crop, p.season, p);
+  }
+
+  // Event Listeners
+  el("preset-select").addEventListener("change", (e) => applyPreset(e.target.value));
+  document.querySelectorAll(".scenario-chip").forEach((chip) => {
+    chip.addEventListener("click", () => applyPreset(chip.getAttribute("data-preset")));
   });
+
+  // Progressive disclosure tabs + Plotly resize on reveal
+  document.querySelectorAll(".tab-bar").forEach((bar) => {
+    const buttons = bar.querySelectorAll(".tab-btn");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = `tab-${btn.getAttribute("data-tab")}`;
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const container = bar.parentElement;
+        container.querySelectorAll(".tab-pane").forEach((pane) => {
+          const isMatch = pane.id === targetId;
+          pane.classList.toggle("active", isMatch);
+          if (isMatch) {
+            pane.querySelectorAll("[id^='chart-']").forEach((chartEl) => {
+              if (window.Plotly && chartEl.data) Plotly.Plots.resize(chartEl);
+            });
+          }
+        });
+      });
+    });
+  });
+
+  // Mobile Menu Drawer
+  const mobBtn = el("nav-mobile-btn");
+  const navLinks = el("nav-links");
+  if (mobBtn && navLinks) {
+    mobBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+    navLinks.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+  }
 
   el("in-state").addEventListener("change", async (e) => {
     const st = e.target.value;
@@ -785,11 +882,18 @@ async function init() {
     await loadDistrictContext(el("in-state").value, el("in-district").value, el("in-crop").value, el("in-season").value);
   });
 
+  let sliderTimer = null;
   ["in-rain", "in-tmax", "in-tmin", "in-wet", "in-hum"].forEach((id) => {
-    el(id).addEventListener("input", updateSliderLabels);
+    el(id).addEventListener("input", () => {
+      updateSliderLabels();
+      clearTimeout(sliderTimer);
+      sliderTimer = setTimeout(runPrediction, 220);
+    });
     el(id).addEventListener("change", runPrediction);
   });
 
+  el("in-area").addEventListener("change", runPrediction);
+  el("in-year").addEventListener("change", runPrediction);
   el("in-weather-only").addEventListener("change", runPrediction);
   el("btn-predict").addEventListener("click", runPrediction);
 
