@@ -147,12 +147,13 @@ async function loadDistrictContext(state, district, preferredCrop = null, prefer
   populateSelect(el("in-crop"), ctx.crops_available, ctx.selected_crop);
   populateSelect(el("in-season"), ctx.seasons_available, ctx.selected_season);
 
-  el("in-area").value = Math.round(ctx.area);
-  el("in-rain").value = overrides?.rain ?? Math.round(ctx.rainfall_mm);
-  el("in-tmax").value = overrides?.tmax ?? Number(ctx.temp_max.toFixed(1));
-  el("in-tmin").value = Number(ctx.temp_min.toFixed(1));
-  el("in-wet").value = overrides?.wet ?? Number(ctx.soil_wetness.toFixed(2));
-  el("in-hum").value = Math.round(ctx.humidity_pct);
+  const d = ctx.defaults || ctx;
+  el("in-area").value = Math.round(d.area);
+  el("in-rain").value = overrides?.rain ?? Math.round(d.rainfall_mm);
+  el("in-tmax").value = overrides?.tmax ?? Number(d.temp_max.toFixed(1));
+  el("in-tmin").value = Number(d.temp_min.toFixed(1));
+  el("in-wet").value = overrides?.wet ?? Number(d.soil_wetness.toFixed(2));
+  el("in-hum").value = Math.round(d.humidity_pct);
   updateSliderLabels();
 
   await runPrediction();
