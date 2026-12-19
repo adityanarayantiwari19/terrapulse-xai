@@ -3,219 +3,174 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TerraPulse-XAI — Smart Crop Yield Forecast &amp; Farming Decision Platform</title>
+  <title>TerraPulse-XAI — Crop Yield Prediction &amp; Smart Farming Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
 
-  <!-- Top Editorial Navbar -->
+  <!-- Clean Top Navigation -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="#top" class="brand">
-        <span class="brand-mark">🌱</span>
-        <span>TerraPulse <span class="serif-italic" style="font-size:1.35rem;color:#1f6f54;">XAI</span></span>
+        <span class="brand-dot"></span>
+        <span>TerraPulse <span class="serif-italic">XAI</span></span>
       </a>
       <nav class="nav-links" id="nav-links">
-        <a href="#approach">How It Works</a>
+        <a href="#models">Models Used</a>
         <a href="#crops">Crops</a>
-        <a href="#studio">Yield Calculator</a>
+        <a href="#studio">Predict Yield</a>
+        <a href="#results">Charts &amp; Results</a>
         <a href="#geo">India Map</a>
-        <a href="#benchmarks">Research Proof</a>
-        <a href="#xai">AI Insights</a>
-        <a href="#faq">Q&amp;A</a>
+        <a href="#faq">Viva Q&amp;A</a>
       </nav>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <button class="nav-mobile-btn" id="nav-mobile-btn" type="button" aria-label="Toggle Menu">☰ Menu</button>
-        <a href="#studio" class="btn btn-primary">Try Yield Calculator →</a>
+      <div class="nav-right">
+        <button class="nav-mobile-btn" id="nav-mobile-btn" type="button" aria-label="Open menu">Menu</button>
+        <a href="#studio" class="btn btn-primary">Predict Yield</a>
       </div>
     </div>
   </header>
 
-  <!-- Full-Bleed Farm & Tractor Hero -->
+  <!-- Calm Cultiva-Style Farm Hero -->
   <section id="top" class="hero-wrap">
     <div class="container">
       <div class="hero-card">
-        <img src="/assets/images/hero_tractor_farm.jpg" alt="Modern tractor cultivating sunlit green farmlands at golden hour" class="hero-bg" />
+        <img src="/assets/images/hero_tractor_farm.jpg" alt="Tractor working across green agricultural farmland" class="hero-bg" />
         <div class="hero-overlay"></div>
 
         <div class="hero-content">
-          <span class="eyebrow-pill">
-            <span>🌾</span>
-            <span>640 Indian Districts · Govt. Farm Records + NASA Satellite Weather</span>
-          </span>
+          <p class="hero-kicker">India District Crop Yield Prediction · 640 Districts · 10 Crops</p>
           <h1 class="hero-title">
-            Plan Every Harvest With <span class="serif-italic">Clear, Reliable</span> AI Forecasts.
+            Honest, Explainable <span class="serif-italic">Harvest</span> Forecasts for Indian Agriculture.
           </h1>
           <p class="hero-sub">
-            Check expected crop yields, safe min–max harvest ranges, heat or drought warnings, and better crop options for any Indian district in seconds—upgrading published <em>Frontiers in Agronomy</em> (2026) AI models.
+            Built using 86,865 official Government of India farm records merged with NASA satellite weather and soil moisture—upgrading the 2026 <em>Frontiers in Agronomy</em> network ML benchmark with modern Tree Ensembles and Deep Learning.
           </p>
           <div class="hero-actions">
-            <a href="#studio" class="btn btn-emerald">Check District Yield Now</a>
-            <a href="#approach" class="btn btn-glass">See How It Works</a>
+            <a href="#studio" class="btn btn-emerald">Try Live Predictor</a>
+            <a href="#models" class="btn btn-glass">See Models Included</a>
           </div>
         </div>
 
-        <div class="hero-metrics">
+        <div class="hero-summary-strip">
           <div class="hero-stat">
-            <div class="hero-stat-label">Verified Farm Seasons</div>
-            <div class="hero-stat-val" id="kpi-rows">86,865</div>
-            <div class="hero-stat-note">33 States · 640 Districts · 10 Crops</div>
+            <strong id="kpi-rows">86,865</strong>
+            <span>Clean Indian Farm Records (1998–2015)</span>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-label">Forecast Accuracy (R²)</div>
-            <div class="hero-stat-val" id="kpi-r2">0.9626</div>
-            <div class="hero-stat-note" id="kpi-rmse-gain">-23.5% error vs. Shinyclimensa 2026 RF</div>
+            <strong id="kpi-r2">96.3% (0.9626 R²)</strong>
+            <span id="kpi-rmse-gain">23.5% less error than Frontiers 2026 RF</span>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-label">Avg. Error Margin</div>
-            <div class="hero-stat-val" id="kpi-mae">0.801 t/ha</div>
-            <div class="hero-stat-note" id="kpi-yenkikar-gain">-37.0% error vs. Yenkikar 2025</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-label">Smarter Crop Gain</div>
-            <div class="hero-stat-val" id="kpi-lift">+24.3%</div>
-            <div class="hero-stat-note" id="kpi-picp">91.05% Safe Range Reliability</div>
+            <strong id="kpi-lift">+24.3% Yield Gain</strong>
+            <span id="kpi-picp">91.05% Safe Forecast Range Coverage</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Simple 3-Step Guide + Clear Science Summary -->
-  <section id="approach" class="section">
+  <!-- Plain-English Guide: What Models Are Included & What Each Does -->
+  <section id="models" class="section">
     <div class="container">
-      <div class="steps-strip">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <div>
-            <h4>Pick Your District &amp; Crop</h4>
-            <p>Choose any of 640 Indian districts and 10 major crops—or click a quick example card below.</p>
-          </div>
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Project Architecture Made Simple</span>
+          <h2 class="section-title">What Models We Used &amp; <span class="serif-italic">What Each Does</span></h2>
         </div>
-        <div class="step-card">
-          <div class="step-num">02</div>
-          <div>
-            <h4>Test Rain, Heat &amp; Soil Moisture</h4>
-            <p>Slide seasonal rainfall, peak heat, or soil wetness to preview droughts, heat waves, or good monsoons.</p>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <div>
-            <h4>See Safe Yield &amp; Better Options</h4>
-            <p>Get expected harvest tonnage, a guaranteed 90% safe range, plain-English risk alerts, and top crop alternatives.</p>
-          </div>
-        </div>
+        <p class="section-desc">
+          Instead of relying on a single outdated algorithm, TerraPulse-XAI combines three modern AI models into one ensemble (<strong>TerraFormer-Stack</strong>) and compares fairly against published 2026 research.
+        </p>
       </div>
 
-      <div class="about-grid">
-        <div class="about-callout">
-          <span class="section-kicker">What Makes This Better Than Published Papers</span>
-          <h2 class="section-title">Built for Real Farms, Without Hidden Cheating.</h2>
+      <div class="models-grid">
+        <article class="model-card">
+          <div class="model-badge">Model 1 · Boosted Trees</div>
+          <h3>LightGBM (Optuna-Tuned)</h3>
           <p>
-            Many existing research projects—including C. Shinyclimensa &amp; A. Parthiban (<em>Frontiers in Agronomy</em>, 2026
-            + GitHub <code>shinyclimensac29</code>)—accidentally leaked current-year numbers (<code>diff(1)</code> &amp; total production)
-            into their training inputs, ignored live weather and soil moisture, and relied on 2001-era algorithms.
-            <strong>TerraPulse-XAI</strong> repairs those flaws cleanly using past-only history, satellite weather from 271 NASA grids,
-            and an ensemble of modern Transformers + boosted trees (<strong>TerraFormer-Stack</strong>).
+            A fast decision-tree model that spots threshold rules in rainfall, temperature shocks, and prior-year harvests. Makes up <strong>29.9%</strong> of our final prediction.
           </p>
-          <div class="pill-list">
-            <span class="tag-chip">Zero Future Data Leakage</span>
-            <span class="tag-chip">Satellite Soil &amp; Heat Physics</span>
-            <span class="tag-chip">Works Even in New Districts</span>
-            <span class="tag-chip">Safe Min–Max Harvest Ranges</span>
-          </div>
-        </div>
+          <div class="model-stat-line">Test Accuracy: <strong>0.9623 R²</strong> · Avg Error: <strong>0.80 t/ha</strong></div>
+        </article>
 
-        <div class="pillars-grid">
-          <div class="pillar-card">
-            <div class="pillar-icon">🧠</div>
-            <h3>5-AI Consensus Engine</h3>
-            <p>Combines Google/NeurIPS-style FT-Transformer with Optuna-tuned LightGBM &amp; XGBoost 3.x so single-model blind spots disappear.</p>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-icon">🛡️</div>
-            <h3>9 Out of 10 Safe Guarantee</h3>
-            <p>Instead of one risky guess, Mondrian calibration gives a realistic min–max harvest range (91.05% verified accuracy).</p>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-icon">🌦️</div>
-            <h3>Real NASA Weather &amp; Soil</h3>
-            <p>Tracks monsoon shortfall, dangerous heat above 35 °C, sunlight, and surface soil moisture across every growing season.</p>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-icon">📈</div>
-            <h3>+24.3% Harvest Uplift</h3>
-            <p>Ranks alternative crops suited to your exact district soil and weather—boosting real multi-crop output by nearly a quarter.</p>
-          </div>
-        </div>
+        <article class="model-card">
+          <div class="model-badge">Model 2 · Regularized Trees</div>
+          <h3>XGBoost 3.x (Optuna-Tuned)</h3>
+          <p>
+            A gradient-boosted tree model using smooth Huber loss so huge Sugarcane yields do not overshadow Wheat, Rice, or Pulses. Contributes <strong>32.1%</strong> weight.
+          </p>
+          <div class="model-stat-line">Test Accuracy: <strong>0.9622 R²</strong> · Avg Error: <strong>0.81 t/ha</strong></div>
+        </article>
+
+        <article class="model-card">
+          <div class="model-badge">Model 3 · Deep Learning</div>
+          <h3>FT-Transformer (PyTorch)</h3>
+          <p>
+            A modern neural network with self-attention that learns how location, crop family, and seasonal climate stress interact together. Holds <strong>38.1%</strong> weight.
+          </p>
+          <div class="model-stat-line">Test Accuracy: <strong>0.9624 R²</strong> · Avg Error: <strong>0.81 t/ha</strong></div>
+        </article>
+
+        <article class="model-card model-card-ref">
+          <div class="model-badge badge-ref">Published Baseline Upgraded</div>
+          <h3>Shinyclimensa &amp; Parthiban (2026)</h3>
+          <p>
+            Published in <em>Frontiers in Agronomy</em> + GitHub (<code>shinyclimensac29</code>). Used Ridge, Random Forest &amp; Gradient Boosting without weather data—and leaked <code>diff(1)</code> into training. We fixed the leak and added NASA weather.
+          </p>
+          <div class="model-stat-line">Causal GitHub RF: <strong>0.9360 R²</strong> · Error: <strong>4.36 t/ha RMSE</strong></div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Crop Photography Portfolio -->
+  <!-- Crop Photography Showcase -->
   <section id="crops" class="section section-warm">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Click Any Crop to Test Immediately</span>
-          <h2 class="section-title">Explore India's Principal <span class="serif-italic">Agricultural</span> Crops</h2>
+          <span class="section-kicker">Pick Any Crop to Test</span>
+          <h2 class="section-title">Principal Indian <span class="serif-italic">Crops</span> Studied</h2>
         </div>
         <p class="section-desc">
-          Click <strong>Simulate</strong> on any crop card to automatically load a real flagship district and live weather profile into the calculator below.
+          Click any crop card below to load a real district and weather season directly into the Yield Predictor.
         </p>
       </div>
 
-      <div class="crop-gallery" id="crop-gallery">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="crop-gallery" id="crop-gallery"></div>
     </div>
   </section>
 
-  <!-- Live Yield Studio (Deep Botanical Forest Band) -->
+  <!-- Simple Interactive Yield Predictor -->
   <section id="studio" class="section section-forest">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Interactive Harvest &amp; Weather Simulator</span>
-          <h2 class="section-title">Live Yield <span class="serif-italic">Calculator</span> &amp; Crop Advisor</h2>
+          <span class="section-kicker">Interactive Demo</span>
+          <h2 class="section-title">Live District <span class="serif-italic">Yield</span> Predictor</h2>
         </div>
         <p class="section-desc">
-          Tap a quick preset pill or move any weather slider—your expected yield, safe range, risk alerts, and best crop options update right away.
+          Pick a preset farm or adjust rain, temperature, and soil moisture to see how predicted yield and recommended crops change in real time.
         </p>
       </div>
 
-      <!-- 1-Click Quick Scenario Pills -->
       <div class="scenario-chips" id="scenario-chips">
-        <button type="button" class="scenario-chip active" data-preset="punjab">🌾 Ludhiana Wheat (Good Rabi)</button>
-        <button type="button" class="scenario-chip" data-preset="maharashtra">☀️ Nagpur Rice (Dry Kharif)</button>
-        <button type="button" class="scenario-chip" data-preset="up">🌿 Meerut Sugarcane (Heat Risk)</button>
-        <button type="button" class="scenario-chip" data-preset="mp">🌽 Indore Maize (Monsoon)</button>
-        <button type="button" class="scenario-chip" data-preset="gujarat">🥜 Junagadh Groundnut</button>
+        <button type="button" class="scenario-chip active" data-preset="punjab">Punjab · Ludhiana Wheat</button>
+        <button type="button" class="scenario-chip" data-preset="maharashtra">Maharashtra · Nagpur Rice</button>
+        <button type="button" class="scenario-chip" data-preset="up">UP · Meerut Sugarcane</button>
+        <button type="button" class="scenario-chip" data-preset="mp">MP · Indore Maize</button>
+        <button type="button" class="scenario-chip" data-preset="gujarat">Gujarat · Junagadh Groundnut</button>
       </div>
 
       <div class="studio-grid">
         <div class="studio-controls">
-          <h3>Your Field &amp; Season Settings</h3>
-
-          <div class="field-group">
-            <label for="preset-select">Sample Scenario Preset</label>
-            <select id="preset-select">
-              <option value="punjab">Punjab — Ludhiana (Wheat, Rabi High-Yield)</option>
-              <option value="maharashtra">Maharashtra — Nagpur (Rice, Kharif Drought)</option>
-              <option value="up">Uttar Pradesh — Meerut (Sugarcane, Heat Watch)</option>
-              <option value="mp">Madhya Pradesh — Indore (Maize, Kharif)</option>
-              <option value="gujarat">Gujarat — Junagadh (Groundnut, Kharif)</option>
-            </select>
-          </div>
+          <h3>Farm &amp; Weather Inputs</h3>
 
           <div class="field-row-2">
             <div class="field-group">
-              <label for="in-state">State / UT</label>
+              <label for="in-state">State</label>
               <select id="in-state"></select>
             </div>
             <div class="field-group">
@@ -230,53 +185,53 @@
               <select id="in-crop"></select>
             </div>
             <div class="field-group">
-              <label for="in-season">Growing Season</label>
+              <label for="in-season">Season</label>
               <select id="in-season"></select>
             </div>
           </div>
 
           <div class="field-row-2">
             <div class="field-group">
-              <label for="in-area">Farm Size (Hectares)</label>
+              <label for="in-area">Farm Area (ha)</label>
               <input id="in-area" type="number" min="1" max="1000000" step="50" value="1000" />
             </div>
             <div class="field-group">
-              <label for="in-year">Season Year</label>
+              <label for="in-year">Year</label>
               <input id="in-year" type="number" min="2013" max="2026" value="2015" />
             </div>
           </div>
 
-          <label class="toggle-box" title="Use this if a region has no past yield history—predicts using weather and soil alone">
-            <input type="checkbox" id="in-weather-only" />
-            <span>Weather-Only Mode (No Past Yield History)</span>
-          </label>
-
           <div class="field-group">
-            <label><span>Seasonal Rainfall</span><span class="mono" id="val-rain">750 mm</span></label>
+            <label><span>Seasonal Rainfall</span><span class="val-pill" id="val-rain">750 mm</span></label>
             <input id="in-rain" type="range" min="20" max="3500" step="10" value="750" />
-            <span class="field-hint">Low &lt; 300 mm (dry) · Normal 600–1200 mm · Heavy &gt; 1800 mm</span>
           </div>
           <div class="field-group">
-            <label><span>Daytime Peak Temp</span><span class="mono" id="val-tmax">34.0 °C</span></label>
+            <label><span>Peak Max Temp</span><span class="val-pill" id="val-tmax">34.0 °C</span></label>
             <input id="in-tmax" type="range" min="15" max="48" step="0.5" value="34" />
-            <span class="field-hint">Crops experience heat stress above 35 °C</span>
           </div>
           <div class="field-group">
-            <label><span>Nighttime Min Temp</span><span class="mono" id="val-tmin">16.0 °C</span></label>
-            <input id="in-tmin" type="range" min="0" max="32" step="0.5" value="16" />
-          </div>
-          <div class="field-group">
-            <label><span>Topsoil Moisture (Wetness)</span><span class="mono" id="val-wet">0.55</span></label>
+            <label><span>Soil Moisture (0 to 1)</span><span class="val-pill" id="val-wet">0.55</span></label>
             <input id="in-wet" type="range" min="0.10" max="0.95" step="0.02" value="0.55" />
-            <span class="field-hint">0.25 Parched · 0.55 Healthy · 0.85 Waterlogged</span>
-          </div>
-          <div class="field-group">
-            <label><span>Relative Humidity</span><span class="mono" id="val-hum">65 %</span></label>
-            <input id="in-hum" type="range" min="15" max="95" step="1" value="65" />
           </div>
 
-          <button id="btn-predict" class="btn btn-primary" style="width:100%; margin-top:6px;">
-            Recalculate Harvest Forecast
+          <details class="more-inputs">
+            <summary>Optional Weather &amp; Mode Settings</summary>
+            <div class="field-group" style="margin-top:12px;">
+              <label><span>Night Min Temp</span><span class="val-pill" id="val-tmin">16.0 °C</span></label>
+              <input id="in-tmin" type="range" min="0" max="32" step="0.5" value="16" />
+            </div>
+            <div class="field-group">
+              <label><span>Relative Humidity</span><span class="val-pill" id="val-hum">65 %</span></label>
+              <input id="in-hum" type="range" min="15" max="95" step="1" value="65" />
+            </div>
+            <label class="toggle-box">
+              <input type="checkbox" id="in-weather-only" />
+              <span>Predict using weather only (no past yield history)</span>
+            </label>
+          </details>
+
+          <button id="btn-predict" class="btn btn-primary" style="width:100%; margin-top:10px;">
+            Update Forecast
           </button>
         </div>
 
@@ -284,34 +239,30 @@
           <div class="result-banner">
             <img id="res-crop-img" src="/assets/images/crop_wheat.jpg" alt="Selected crop photo" class="result-crop-thumb" />
             <div>
-              <div class="res-kpi-label">Expected Yield</div>
+              <div class="res-kpi-label">Predicted Yield</div>
               <div class="res-kpi-val" id="res-yield">-- t/ha</div>
               <div class="res-kpi-sub" id="res-delta">vs last season</div>
             </div>
             <div>
-              <div class="res-kpi-label">Total Expected Harvest</div>
+              <div class="res-kpi-label">Total Harvest</div>
               <div class="res-kpi-val" id="res-prod">-- t</div>
               <div class="res-kpi-sub" id="res-mode">TerraFormer-Stack</div>
             </div>
             <div>
-              <div class="res-kpi-label">90% Safe Harvest Range</div>
+              <div class="res-kpi-label">90% Safe Range</div>
               <div class="res-kpi-val" id="res-ci">--</div>
-              <div class="res-kpi-sub" id="res-ci80">80% Tight Range: --</div>
+              <div class="res-kpi-sub" id="res-ci80">9 out of 10 harvests fall here</div>
             </div>
           </div>
 
           <div class="verdict-bar">
-            <span class="verdict-text" id="res-plain-verdict">Select a district or adjust sliders to view your plain-English harvest summary.</span>
-            <span class="regime-pill regime-ok" id="res-regime-badge">● Favorable Regime</span>
+            <span class="verdict-text" id="res-plain-verdict">Adjust inputs on the left to view a plain-English harvest forecast.</span>
+            <span class="regime-pill regime-ok" id="res-regime-badge">Healthy Conditions</span>
           </div>
 
-          <div class="charts-2col">
-            <div class="chart-panel">
-              <div id="chart-consensus" style="height:305px;"></div>
-            </div>
-            <div class="chart-panel">
-              <div id="chart-local-shap" style="height:305px;"></div>
-            </div>
+          <div class="chart-panel">
+            <p class="chart-explain"><strong>What this chart shows:</strong> Each bar is what an individual AI model predicts for this exact farm; the dark bar (<strong>TerraFormer-Stack</strong>) is our final blended forecast.</p>
+            <div id="chart-consensus" style="height:270px;"></div>
           </div>
 
           <div class="advisory-grid" id="advisory-list"></div>
@@ -320,11 +271,11 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Alternative Crops for This District</th>
-                  <th>Expected Yield</th>
+                  <th>Top Alternative Crops Here</th>
+                  <th>Predicted Yield</th>
                   <th>90% Safe Range</th>
-                  <th>India Avg.</th>
-                  <th>Compared to National Avg.</th>
+                  <th>National Avg.</th>
+                  <th>Relative Advantage</th>
                 </tr>
               </thead>
               <tbody id="cross-crop-body"></tbody>
@@ -335,22 +286,74 @@
     </div>
   </section>
 
-  <!-- India Geo-Climatic Explorer -->
+  <!-- Only 3 Crystal-Clear Research Charts + 1 Clean Table -->
+  <section id="results" class="section section-warm">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Test Results on Unseen Years (2013–2015)</span>
+          <h2 class="section-title">What Our Results <span class="serif-italic">Prove</span></h2>
+        </div>
+        <p class="section-desc">
+          Three straightforward charts showing (1) lower error than existing papers, (2) improvement across every crop, and (3) which real-world factors drive predictions.
+        </p>
+      </div>
+
+      <div class="charts-2col" style="margin-bottom:22px;">
+        <div class="chart-panel">
+          <p class="chart-explain"><strong>1. Accuracy Comparison (Lower Bar = Better):</strong> Our models (green) achieve ~3.33–3.37 t/ha RMSE, cutting error by <strong>23.5%</strong> vs. Shinyclimensa 2026 Random Forest (4.36 t/ha).</p>
+          <div id="chart-bench-rmse" style="height:350px;"></div>
+        </div>
+        <div class="chart-panel">
+          <p class="chart-explain"><strong>2. Error Reduction Across All 10 Crops:</strong> Green bars to the right show how much error we cut on each crop compared to the published 2026 GitHub Random Forest.</p>
+          <div id="chart-per-crop" style="height:350px;"></div>
+        </div>
+      </div>
+
+      <div class="charts-2col" style="margin-bottom:24px;">
+        <div class="chart-panel">
+          <p class="chart-explain"><strong>3. Top Factors Used by the AI:</strong> Past yield momentum, trend, last year's yield, and temperature anomalies drive predictions—proving it learns real farming signals.</p>
+          <div id="chart-global-shap" style="height:330px;"></div>
+        </div>
+        <div class="chart-panel">
+          <p class="chart-explain"><strong>4. Crop-Switching Productivity Lift:</strong> Picking the highest-rated crop for each district's climate lifts realized yield from <strong>1.54 t/ha</strong> to <strong>1.92 t/ha (+24.3%)</strong>.</p>
+          <div id="chart-prod-lift" style="height:330px;"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model Name</th>
+              <th>Role / Origin</th>
+              <th>Accuracy (R²)</th>
+              <th>RMSE (t/ha) ↓</th>
+              <th>Avg. Error (MAE) ↓</th>
+            </tr>
+          </thead>
+          <tbody id="bench-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simple 2-Chart India Map Explorer -->
   <section id="geo" class="section">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Explore Historical Data Across India</span>
-          <h2 class="section-title">India Farm &amp; Weather <span class="serif-italic">Explorer</span></h2>
+          <span class="section-kicker">640 Districts · 18 Years of Data</span>
+          <h2 class="section-title">India Crop &amp; Weather <span class="serif-italic">Map</span></h2>
         </div>
         <p class="section-desc">
-          Compare states and individual districts across 18 years to see which regions produce the highest yields and how monsoon rainfall shifts harvests.
+          Explore state-by-state yields and see how seasonal monsoon rainfall moves crop yields over time.
         </p>
       </div>
 
       <div class="filter-bar">
         <div class="field-group" style="margin:0;">
-          <label for="geo-crop">Choose Crop</label>
+          <label for="geo-crop">Crop</label>
           <select id="geo-crop"></select>
         </div>
         <div class="field-group" style="margin:0;">
@@ -358,7 +361,7 @@
           <select id="geo-season"></select>
         </div>
         <div class="field-group" style="margin:0;">
-          <label for="geo-metric">Show On Map</label>
+          <label for="geo-metric">Map Colour Metric</label>
           <select id="geo-metric">
             <option value="Mean Yield (t/ha)">Average Crop Yield (t/ha)</option>
             <option value="Mean Rainfall (mm)">Seasonal Rainfall (mm)</option>
@@ -376,212 +379,69 @@
         </div>
       </div>
 
-      <div class="charts-2col" style="margin-bottom:20px;">
+      <div class="charts-2col">
         <div class="chart-panel">
-          <div id="chart-india-state" style="height:430px;"></div>
+          <p class="chart-explain"><strong>State Map:</strong> Darker green states represent higher average yield or moisture over the selected years.</p>
+          <div id="chart-india-state" style="height:400px;"></div>
         </div>
         <div class="chart-panel">
-          <div id="chart-india-dist" style="height:430px;"></div>
-        </div>
-      </div>
-
-      <div class="chart-panel">
-        <div id="chart-timeline" style="height:300px;"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Benchmarks & Published GitHub Paper Comparison (Tabbed for Clean Reading) -->
-  <section id="benchmarks" class="section section-warm">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="section-kicker">Tested on Future Unseen Harvests (2013–2015, N=10,141)</span>
-          <h2 class="section-title">How Accurate Is It? <span class="serif-italic">Research Proof</span></h2>
-        </div>
-        <p class="section-desc">
-          Switch tabs below to inspect accuracy charts against 13 existing models, crop-by-crop improvements over Shinyclimensa &amp; Parthiban (2026), or the full audit tables.
-        </p>
-      </div>
-
-      <div class="tab-bar" role="tablist" data-tabgroup="bench">
-        <button type="button" class="tab-btn active" data-tab="bench-acc">🏆 Accuracy Leaderboard</button>
-        <button type="button" class="tab-btn" data-tab="bench-crop">🌾 All 10 Crops &amp; New States</button>
-        <button type="button" class="tab-btn" data-tab="bench-tables">📋 Full Tables &amp; GitHub Audit</button>
-      </div>
-
-      <div class="tab-pane active" id="tab-bench-acc">
-        <div class="charts-2col">
-          <div class="chart-panel">
-            <div id="chart-bench-rmse" style="height:410px;"></div>
-          </div>
-          <div class="chart-panel">
-            <div id="chart-bench-mae" style="height:410px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tab-pane" id="tab-bench-crop">
-        <div class="charts-2col">
-          <div class="chart-panel">
-            <div id="chart-per-crop" style="height:370px;"></div>
-          </div>
-          <div class="chart-panel">
-            <div id="chart-spatial-r2" style="height:370px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tab-pane" id="tab-bench-tables">
-        <div class="table-wrap" style="margin-bottom:24px;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Model Architecture</th>
-                <th>Category</th>
-                <th>Accuracy (R²)</th>
-                <th>RMSE (t/ha)</th>
-                <th>Avg. Error (MAE)</th>
-                <th>Food-Crop RMSE</th>
-                <th>Gain vs. Last-Year Guess</th>
-              </tr>
-            </thead>
-            <tbody id="bench-table-body"></tbody>
-          </table>
-        </div>
-
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Published Base Paper / Official GitHub Baseline</th>
-                <th>What They Built</th>
-                <th>Problems / Data Leakage Found</th>
-                <th>How TerraPulse-XAI Improved It</th>
-              </tr>
-            </thead>
-            <tbody id="lit-table-body"></tbody>
-          </table>
+          <p class="chart-explain"><strong>18-Year Rainfall vs. Yield Trend:</strong> Compares annual average yield (green line) against NASA POWER rainfall (gold bars).</p>
+          <div id="chart-timeline" style="height:400px;"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Explainability, Conformal Calibration & Productivity Gain (Tabbed) -->
-  <section id="xai" class="section">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="section-kicker">Transparent &amp; Trustworthy AI</span>
-          <h2 class="section-title">Why Did the AI Predict This? <span class="serif-italic">Insights &amp; Lift</span></h2>
-        </div>
-        <p class="section-desc">
-          Explore what weather and farm signals matter most, how reliable our 90% safe harvest ranges are, and how smart crop selection lifts real output by +24.3%.
-        </p>
-      </div>
-
-      <div class="tab-bar" role="tablist" data-tabgroup="xai">
-        <button type="button" class="tab-btn active" data-tab="xai-drivers">🔍 Top Yield Drivers</button>
-        <button type="button" class="tab-btn" data-tab="xai-lift">📈 Harvest Lift &amp; Safety Checks</button>
-        <button type="button" class="tab-btn" data-tab="xai-climate">🌡️ Test Climate Impact Curves</button>
-      </div>
-
-      <div class="tab-pane active" id="tab-xai-drivers">
-        <div class="charts-2col">
-          <div class="chart-panel">
-            <div id="chart-global-shap" style="height:370px;"></div>
-          </div>
-          <div class="chart-panel">
-            <div id="chart-ft-attn" style="height:370px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tab-pane" id="tab-xai-lift">
-        <div class="charts-2col">
-          <div class="chart-panel">
-            <div id="chart-prod-lift" style="height:350px;"></div>
-          </div>
-          <div class="chart-panel">
-            <div id="chart-conformal-picp" style="height:350px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tab-pane" id="tab-xai-climate">
-        <div class="chart-panel">
-          <div class="filter-bar" style="margin-bottom:10px;">
-            <div class="field-group" style="margin:0; min-width:260px;">
-              <label for="shap-dep-feature">Pick a Weather or History Factor</label>
-              <select id="shap-dep-feature">
-                <option value="Temp_Anomaly_C">Temperature Shock vs. Normal (°C)</option>
-                <option value="Rainfall_Anomaly_Pct">Monsoon Surplus / Shortfall (%)</option>
-                <option value="Yield_Lag1">Previous Season Yield (t/ha)</option>
-                <option value="Seasonal_Rainfall_mm">Total Seasonal Rainfall (mm)</option>
-              </select>
-            </div>
-            <div style="font-size:0.88rem; color:#4c5b53;">
-              Shows across 1,200 real farm seasons how higher heat spikes or rain deficits push expected crop yield up or down.
-            </div>
-          </div>
-          <div id="chart-shap-dep" style="height:340px;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Clear Plain-English FAQ -->
+  <!-- Short Teacher Viva Q&A -->
   <section id="faq" class="section section-warm">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Quick Answers in Plain Language</span>
-          <h2 class="section-title">Common Questions <span class="serif-italic">Answered</span></h2>
+          <span class="section-kicker">Viva Preparation</span>
+          <h2 class="section-title">Quick Answers for <span class="serif-italic">Your Teacher</span></h2>
         </div>
         <p class="section-desc">
-          Everything you need to explain TerraPulse-XAI clearly to a farmer, reviewer, or viva examiner.
+          Four short, clear explanations covering dataset origin, published baseline upgraded, models used, and final gains.
         </p>
       </div>
 
       <div class="faq-list">
         <details class="faq-item" open>
-          <summary>Which published research paper and GitHub project did TerraPulse-XAI upgrade?</summary>
+          <summary>1. Where did we collect our dataset from?</summary>
           <p>
-            <strong>TerraPulse-XAI</strong> improves upon <strong>C. Shinyclimensa &amp; A. Parthiban (2026)</strong> in <em>Frontiers in Agronomy</em>
-            (DOI: <code>10.3389/fagro.2026.1767878</code>) and their official public GitHub repo (<code>shinyclimensac29</code>).
-            We re-ran their exact models (<code>Ridge</code>, <code>Random Forest 300</code>, <code>Gradient Boosting</code>, plus district similarity networks) on clean future years so the comparison is 100% fair.
+            We merged India's official Government Ministry of Agriculture district crop records (<code>data.gov.in</code> / Kaggle APY) with NASA POWER satellite weather &amp; soil-moisture data across 271 grid cells—giving <strong>86,865 clean records</strong> spanning 640 districts, 33 states/UTs, and 10 crops from 1998 to 2015.
           </p>
         </details>
         <details class="faq-item">
-          <summary>Why was the original GitHub notebook accuracy misleading?</summary>
+          <summary>2. Which existing research paper &amp; GitHub code did we upgrade?</summary>
           <p>
-            In <code>ICRISAT_District_Level.ipynb</code> (line 5693), the published code computed <code>grp.diff(1)</code> (which secretly includes the current year's answer!) and kept same-year total <code>Production</code> as an input. That target leak created an artificial <strong>99.47% R²</strong>—when fixed to use only past data, their Random Forest dropped to <strong>93.60% R²</strong> (<code>4.36 t/ha</code> error). Our AI cleanly beats that honest benchmark by cutting error by <strong>23.54%</strong> (<code>3.33 t/ha</code> error, <code>96.26%</code> R²) without cheating.
+            We selected <strong>C. Shinyclimensa &amp; A. Parthiban (2026)</strong> published in <em>Frontiers in Agronomy</em> along with their official GitHub repo (<code>shinyclimensac29</code>). Their code used Ridge, Random Forest, and Gradient Boosting without any weather/soil features, and had a data leak (<code>grp.diff(1)</code>) that inflated R² to 0.9947 instead of the true 0.9360.
           </p>
         </details>
         <details class="faq-item">
-          <summary>What is the "90% Safe Harvest Range" and why does it help farmers?</summary>
+          <summary>3. Which models did we build and what do they do?</summary>
           <p>
-            Weather always brings uncertainty, so giving just one single number can mislead planning. Instead, our <strong>Mondrian Conformal Prediction</strong> module provides a custom low-to-high range for every crop that has been verified to hold the true harvest <strong>91.05% of the time</strong>—helping farmers and planners budget safely.
+            We built <strong>TerraFormer-Stack</strong>, combining <strong>LightGBM</strong> (fast tree splits on weather &amp; yield history), <strong>XGBoost 3.x</strong> (smooth Huber trees across crops of different scales), and <strong>PyTorch FT-Transformer</strong> (deep self-attention neural network), plus <strong>Mondrian Conformal</strong> 90% safe yield intervals and <strong>TreeSHAP</strong> explanations.
           </p>
         </details>
         <details class="faq-item">
-          <summary>Where did the dataset come from?</summary>
+          <summary>4. How much did our system improve over the published paper?</summary>
           <p>
-            We merged India's official Ministry of Agriculture harvest records (<code>data.gov.in</code> / Kaggle India APY, 1998–2015) with <strong>271 NASA POWER satellite grid cells</strong> tracking seasonal rain, temperature extremes, solar energy, and surface soil moisture—creating <code>86,865</code> verified rows across 640 districts and 33 States/UTs.
+            Tested strictly on future unseen years (2013–2015, 10,141 samples), TerraFormer-Stack reaches <strong>0.9626 R²</strong> and cuts RMSE error by <strong>23.54%</strong> vs. Shinyclimensa 2026 GitHub RF (improving all 10 crops), cuts RMSE by <strong>36.99%</strong> vs. Yenkikar et al. (2025), gives <strong>91.05%</strong> safe interval coverage, and raises multi-crop yield by <strong>+24.26%</strong>.
           </p>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- Editorial Footer -->
+  <!-- Clean Editorial Footer -->
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong style="color:#ffffff;font-size:1.05rem;">TerraPulse-XAI</strong> · Department of CSE (AI/ML), Galgotias University, Greater Noida, India
+        <strong style="color:#ffffff;">TerraPulse-XAI</strong> · Department of CSE (AI/ML), Galgotias University, Greater Noida
       </div>
       <div>
-        Authors: <strong>Agrim Sharma</strong> &amp; <strong>Aditya Narayan Tiwari</strong> · Built on TerraFormer-Stack, NASA POWER &amp; Mondrian Safe Ranges
+        Authors: <strong>Agrim Sharma</strong> &amp; <strong>Aditya Narayan Tiwari</strong>
       </div>
     </div>
   </footer>
