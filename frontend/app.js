@@ -255,10 +255,10 @@ async function runPrediction() {
         (r, i) => `
         <tr class="${i === 0 ? "highlight-row" : ""}">
           <td>${r.crop}${i === 0 ? " ★ Best Fit" : ""}</td>
-          <td>${r.predicted_t_ha.toFixed(2)} t/ha</td>
-          <td>${r.lo90.toFixed(2)} – ${r.hi90.toFixed(2)}</td>
-          <td>${r.national_mean.toFixed(2)} t/ha</td>
-          <td>${r.advantage_z >= 0 ? "+" : ""}${r.advantage_z.toFixed(2)} SD</td>
+          <td>${Number(r.predicted_t_ha).toFixed(2)} t/ha</td>
+          <td>${r.ci_90 || "—"}</td>
+          <td>${Number(r.national_mean_t_ha).toFixed(2)} t/ha</td>
+          <td>${Number(r.relative_z) >= 0 ? "+" : ""}${Number(r.relative_z).toFixed(2)} SD</td>
         </tr>`
       )
       .join("");
@@ -285,9 +285,9 @@ async function renderGeoExplorer() {
         type: "choropleth",
         geojson: data.geojson,
         featureidkey: "properties.ST_NM",
-        locations: data.states.map((s) => s.geo_state),
+        locations: data.states.map((s) => s.Geo_State),
         z: data.states.map((s) => s.value),
-        text: data.states.map((s) => `${s.State_Name}: ${s.value}`),
+        text: data.states.map((s) => `${s.Geo_State}: ${s.value}`),
         hovertemplate: "%{text}<extra></extra>",
         colorscale: "YlGn",
         colorbar: { title: metric.split(" ")[0], thickness: 12 },
@@ -312,7 +312,7 @@ async function renderGeoExplorer() {
         type: "bar",
         name: "Seasonal Rainfall (mm)",
         x: data.timeline.map((t) => t.Crop_Year),
-        y: data.timeline.map((t) => t.Mean_Rain),
+        y: data.timeline.map((t) => t.mean_rain),
         marker: { color: "rgba(219, 175, 92, 0.45)" },
         yaxis: "y2",
       },
@@ -321,7 +321,7 @@ async function renderGeoExplorer() {
         mode: "lines+markers",
         name: "Average Crop Yield (t/ha)",
         x: data.timeline.map((t) => t.Crop_Year),
-        y: data.timeline.map((t) => t.Mean_Yield),
+        y: data.timeline.map((t) => t.mean_yield),
         line: { color: "#163024", width: 3 },
         marker: { size: 6, color: "#216e52" },
       },
